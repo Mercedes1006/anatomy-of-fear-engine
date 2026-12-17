@@ -2,7 +2,7 @@
 (function (g) {
   'use strict';
   const AOF = g.AOF = g.AOF || {};
-  AOF.VERSION = '5.1.0';
+  AOF.VERSION = '5.2.0';
   AOF.SCHEMA_VERSION = 2;
 
   // Collections known to this build. Later batches append to this list.

@@ -273,6 +273,7 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 .ms-telemetry{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;margin:8px 0 12px;border:1px solid var(--rule);border-left:3px solid var(--ox);background:var(--panel)}
 .xray-prose{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;line-height:1.85;white-space:pre-wrap;font-size:1.05rem;margin-top:8px}
 .xray-prose mark{color:inherit;padding:1px 4px;border-radius:2px;cursor:pointer;border-bottom:2px solid transparent}
+.xr-cliche{background:color-mix(in srgb,#c040d8 24%,transparent);border-bottom-color:#c040d8!important}
 .xr-filter{background:color-mix(in srgb,var(--warn) 22%,transparent);border-bottom-color:var(--warn)!important}
 .xr-tell{background:color-mix(in srgb,var(--bad) 24%,transparent);border-bottom-color:var(--bad)!important}
 .xr-weak{background:color-mix(in srgb,var(--ox) 22%,transparent);border-bottom-color:var(--ox)!important}

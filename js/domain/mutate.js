@@ -48,6 +48,34 @@
       tag: 'Epistemic Fracture',
       desc: 'Introduces subtle memory cracks, self-contradiction, and polite institutional doubt so certainty erodes line by line.',
       aiDirective: 'Subtly undermine the narrator’s certainty without breaking coherence. Introduce hairline memory fissures, polite institutional corrections, and lingering doubt about whether they remembered—or consented to—what happened.'
+    },
+    {
+      key: 'decay',
+      name: 'Sensory Rot & Material Evidence',
+      tag: 'Tactile Decay',
+      desc: 'Replaces generic scenery adjectives (old, dirty, dark, broken, bad smell) with concrete material wear—blistered plaster, brackish damp, pitted metal, and tactile evidence.',
+      aiDirective: 'Ground every setting and object in concrete material decay and wear (blistered paint, fresh mortar, spalling brick, brackish damp, pitted steel, sour linen). Show age and hidden history through physical surfaces rather than vague spooky adjectives.'
+    },
+    {
+      key: 'folk',
+      name: 'Folk Omen & Hospitality Trap',
+      tag: 'Uncanny Custom',
+      desc: 'Shifts blunt phrasing into polite rural etiquette, seasonal omens, and smiling hospitality traps where kindness feels like preparation.',
+      aiDirective: 'Recast the passage in the cadence of daylight folk horror: warm hospitality, unspoken local custom, boundary thresholds, handmade tokens, and serene smiles that conceal an ancient debt.'
+    },
+    {
+      key: 'claustro',
+      name: 'Claustrophobic Compression',
+      tag: 'Airless Squeeze',
+      desc: 'Compresses sprawling phrasing, cuts breathing room, and emphasizes narrowing thresholds, stale air, sealed exits, and physical proximity.',
+      aiDirective: 'Tighten physical and syntactic space simultaneously. Emphasize low ceilings, painted-shut sashes, dead air, blind stairwell turns, and shrinking exits so the reader feels the walls pressing closer with each line.'
+    },
+    {
+      key: 'understate',
+      name: 'Chilling Understatement / Deadpan',
+      tag: 'Bone-Dry Restraint',
+      desc: 'Strips exclamation marks, melodrama, and shrill horror clichés into calm, flat, unblinking understatement where the reader supplies the terror.',
+      aiDirective: 'Strip all melodrama, exclamation marks, and theatrical horror adjectives (terrifying, horrifying, evil, nightmarish). Deliver the worst facts in calm, understated, matter-of-fact prose so the quiet contrast creates deeper dread.'
     }
   ];
 
@@ -248,6 +276,110 @@
     return tidySentenceCaps(out);
   }
 
+  function mutateDecay(text, intensity, notes) {
+    const rules = [
+      [/\b(old|ancient|aged)\s+(wall|plaster|paint|house|building|room)\b/gi, 'blistered, damp-stained $2', 'Replaced generic age with tactile surface decay'],
+      [/\b(dirty|filthy|gross|disgusting)\b/gi, 'sour and pitted with neglect', 'Grounded dirt in concrete wear'],
+      [/\b(bad|foul|horrible|terrible)\s+(smell|odor|odour|scent)\b/gi, 'brackish tang of wet plaster and stale copper', 'Sharpened vague smell into concrete olfactory layers'],
+      [/\b(dark|dim|gloomy)\s+(room|hall|hallway|corridor|cellar|basement)\b/gi, 'shadow-clogged, damp-smelling $2', 'Anchored darkness in air and material'],
+      [/\b(broken|cracked|damaged)\s+(door|window|glass|floor|tile|lock)\b/gi, 'swollen, corroded $2', 'Replaced generic damage with structural decay'],
+      [/\b(smelled\s+bad|stank)\b/gi, 'carried the warm, sour must of wet wool and old rust', 'Deepened olfactory evidence']
+    ];
+    if (intensity >= 2) {
+      rules.push(
+        [/\b(the\s+floor)\b/gi, 'the scuffed, cold-sweating floor', 'Textured floor surface'],
+        [/\b(the\s+wall)\b/gi, 'the flaking, damp-softened wall', 'Textured wall surface'],
+        [/\b(water)\b/gi, 'brackish, tepid water', 'Gave water decaying sensory weight'],
+        [/\b(air)\b/gi, 'stale, mildew-heavy air', 'Loaded air with decay texture']
+      );
+    }
+    let out = applyReplacements(text, rules, notes);
+    if (intensity >= 3 && AOF.LEX && AOF.LEX.entries) {
+      const dec = AOF.LEX.entries.filter((e) => e.library === 'decay' || e.library === 'material');
+      if (dec.length) {
+        const pick = dec[text.length % dec.length];
+        notes.push('Lexicon decay/material anchor: “' + pick.term + '” — ' + pick.definition);
+      }
+    }
+    return tidySentenceCaps(out);
+  }
+
+  function mutateFolk(text, intensity, notes) {
+    const rules = [
+      [/\b(locked|shut|closed)\s+(the\s+door)\b/gi, 'drew the threshold latch politely', 'Reframed door action as boundary custom'],
+      [/\b(stranger|outsider|visitor)\b/gi, 'honoured guest', 'Applied folk hospitality irony'],
+      [/\b(rules|regulations|protocol)\b/gi, 'the old custom of the parish', 'Translated institutional rule into folk obligation'],
+      [/\b(doctor|director|officer|manager)\b/gi, 'elder', 'Shifted authority figure into rural/folk register'],
+      [/\b(whispered|muttered)\b/gi, 'murmured politely beneath their breath', 'Softened voice into eerie courtesy'],
+      [/\b(monster|creature|entity|threat)\b/gi, 'what keeps the boundary stones', 'Reframed threat into mythic local euphemism']
+    ];
+    if (intensity >= 2) {
+      rules.push(
+        [/\b(smiled)\b/gi, 'smiled with the warm, unhurried certainty of a good host', 'Infused smile with hospitality-trap dread'],
+        [/\b(kitchen|hallway|corridor|lobby)\b/gi, 'hearth-room', 'Shifted interior into rural/domestic register'],
+        [/\b(night|midnight)\b/gi, 'first frost', 'Anchored time in seasonal folk cadence']
+      );
+    }
+    let out = applyReplacements(text, rules, notes);
+    if (intensity >= 3 && out.trim()) {
+      out = out + '\n\nNobody raised a voice; everyone simply smiled, poured a fresh cup, and waited for the calendar to finish its work.';
+      notes.push('Appended folk-hospitality cadence coda');
+    }
+    return tidySentenceCaps(out);
+  }
+
+  function mutateClaustro(text, intensity, notes) {
+    const rules = [
+      [/\b(large|big|wide|spacious|huge|vast)\b/gi, 'narrow', 'Compressed open spatial scale'],
+      [/\b(corridor|hallway)\b/gi, 'narrow, airless passage', 'Tightened corridor geometry'],
+      [/\b(room)\b/gi, 'low-ceilinged room', 'Lowered ceiling pressure'],
+      [/\b(window|windows)\b/gi, 'painted-shut $1', 'Removed visual/air escape routes'],
+      [/\b(door|exit|gate)\b/gi, 'swollen, tight-fitted $1', 'Added mechanical exit friction'],
+      [/\b(breathed|breathing)\b/gi, 'drew shallow, stale breaths', 'Compressed lung/air rhythm']
+    ];
+    if (intensity >= 2) {
+      rules.push(
+        [/\b(quiet|silent|still)\b/gi, 'airless and dead-quiet', 'Replaced quiet with suffocating stillness'],
+        [/,\s+(which|that|where)\s+/gi, '—', 'Compressed subordinate clauses with tight dashes']
+      );
+    }
+    let out = applyReplacements(text, rules, notes);
+    if (intensity >= 3) {
+      // Tighten paragraph gaps & trim parenthetical detours
+      out = out.replace(/\([^)]{4,60}\)/g, '');
+      out = out.replace(/,\s+and\s+/gi, '. ');
+      notes.push('Stripped parenthetical detours and compressed compound clauses for airless pacing');
+    }
+    return tidySentenceCaps(out);
+  }
+
+  function mutateUnderstate(text, intensity, notes) {
+    let bangs = 0;
+    let out = String(text || '').replace(/!+/g, () => { bangs++; return '.'; });
+    if (bangs) notes.push('Flattened ' + bangs + ' exclamation mark(s) into cold full stops');
+    const rules = [
+      [/\b(utterly|horribly|terribly|desperately|frantically|wildly|violently|madly)\s+/gi, '', 'Cut melodramatic adverb'],
+      [/\b(terrifying|horrifying|nightmarish|monstrous|evil|sinister|demonic|ghastly)\b/gi, 'unusual', 'Replaced theatrical horror adjective with deadpan understatement'],
+      [/\b(screamed|shrieked|yelled|howled)\b/gi, 'said quietly', 'Lowered volume from scream to chilling calm'],
+      [/\b(a\s+chill\s+ran\s+down\s+(?:my|her|his|their)\s+spine)\b/gi, 'the room felt two degrees colder', 'Replaced horror cliché with understated temperature drop'],
+      [/\b((?:my|her|his|their)\s+blood\s+ran\s+cold)\b/gi, 'they set the cup down carefully', 'Replaced melodramatic cliché with calm behavioral beat'],
+      [/\b((?:my|her|his|their)\s+heart\s+(?:pounded|raced|hammered)\s+in\s+(?:my|her|his|their)\s+chest)\b/gi, 'they counted to four before answering', 'Replaced heart-pounding cliché with restrained control']
+    ];
+    if (intensity >= 2) {
+      rules.push(
+        [/\b(terrified|horrified|petrified|panicked)\b/gi, 'quite still', 'Swapped peak terror label for eerie stillness'],
+        [/\b(horrible|awful|dreadful|gruesome)\b/gi, 'regrettable', 'Applied bone-dry deadpan framing'],
+        [/\b(very|so|extremely|incredibly)\s+/gi, '', 'Stripped intensifying fluff']
+      );
+    }
+    out = applyReplacements(out, rules, notes);
+    if (intensity >= 3 && out.trim()) {
+      out = out.replace(/\b(must|had to)\s+escape\b/gi, 'preferred not to stay');
+      notes.push('Applied ruthless deadpan compression across remaining urgency verbs');
+    }
+    return tidySentenceCaps(out);
+  }
+
   MT.mutate = function (text, lensKey, intensity) {
     const raw = String(text || '').trim();
     const lens = MT.getLens(lensKey);
@@ -262,6 +394,10 @@
     else if (lens.key === 'clinical') after = mutateClinical(raw, lvl, notes);
     else if (lens.key === 'visceral') after = mutateVisceral(raw, lvl, notes);
     else if (lens.key === 'gaslight') after = mutateGaslight(raw, lvl, notes);
+    else if (lens.key === 'decay') after = mutateDecay(raw, lvl, notes);
+    else if (lens.key === 'folk') after = mutateFolk(raw, lvl, notes);
+    else if (lens.key === 'claustro') after = mutateClaustro(raw, lvl, notes);
+    else if (lens.key === 'understate') after = mutateUnderstate(raw, lvl, notes);
 
     if (!notes.length) notes.push('No matching patterns triggered at intensity ' + lvl + '—try raising intensity or using the AI Mutation Prompt for deeper literary restructuring.');
     return {
@@ -274,6 +410,21 @@
       beforeWords: AOF.countWords(raw),
       afterWords: AOF.countWords(after)
     };
+  };
+
+  // Run multiple lenses in parallel on the same passage for Side-by-Side Lens Comparison
+  MT.compareLenses = function (text, lensKeys, intensity, ctx) {
+    const keys = (lensKeys && lensKeys.length ? lensKeys : ['strip', 'visceral', 'understate']).slice(0, 3);
+    const baseScore = AOF.Microscope ? AOF.Microscope.analyze(text, ctx || {}).scores.overall : null;
+    return keys.map((k) => {
+      const res = MT.mutate(text, k, intensity);
+      const nextScore = AOF.Microscope ? AOF.Microscope.analyze(res.after, ctx || {}).scores.overall : null;
+      return Object.assign(res, {
+        baseScore,
+        nextScore,
+        scoreDelta: (baseScore != null && nextScore != null) ? (nextScore - baseScore) : null
+      });
+    });
   };
 
   // ---------- Word-Level LCS Diff ----------

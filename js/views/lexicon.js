@@ -167,22 +167,54 @@
     );
   };
 
-  // ---------- find-a-word panel for writing screens ----------
+  // ---------- find-a-word drawer for Manuscript & Fragments (v5.2: category pills + shuffle + 424 entries) ----------
   V.lexSidebar = function (onPick) {
     const out = h('ul', { class: 'lexmini' });
-    const input = h('input', { type: 'search', 'aria-label': 'Find a word', placeholder: 'e.g. smell, waiting, cold, shed skin' });
+    const input = h('input', { type: 'search', 'aria-label': 'Find a word', placeholder: 'Search 424 words (e.g. smell, fluorescent, evasion, pulse, threshold)…' });
+    let activeLib = '';
+    let offset = 0;
+    const quickLibs = [
+      ['', 'All'], ['verbs', 'Verbs'], ['sensory', 'Sensory'], ['visceral', 'Body'],
+      ['atmos', 'Places'], ['decay', 'Decay'], ['light', 'Light'], ['dialogue', 'Dialogue'],
+      ['behavior', 'Behavior'], ['material', 'Materials'], ['fear', 'Fear'], ['uncanny', 'Uncanny']
+    ];
+    const pillHost = h('div', { class: 'chips', style: 'margin:8px 0' });
+    const shuffleBtn = h('button', { type: 'button', style: 'min-height:28px;padding:2px 9px;font-size:.8rem', onclick: () => { offset += 8; fill(); } }, 'Shuffle ↻');
+
+    const drawPills = () => {
+      UI.put(pillHost, quickLibs.map(([k, lbl]) =>
+        h('button', { type: 'button', class: 'chip' + (activeLib === k ? ' on' : ''), style: 'min-height:28px;padding:2px 9px;font-size:.8rem', onclick: () => {
+          activeLib = k; offset = 0; drawPills(); fill();
+        } }, lbl)));
+    };
+
     const fill = () => {
       const q = input.value.trim();
       out.replaceChildren();
-      if (!q) return;
-      const list = L.search(q).slice(0, 8);
-      if (!list.length) { out.append(h('li', { class: 'hint' }, 'No match. Try a related word.')); return; }
-      list.forEach((e) => out.append(h('li', null,
-        h('button', { type: 'button', onclick: () => onPick(e.term), 'aria-label': 'Insert ' + e.term }, 'Insert'), ' ',
-        h('a', { href: '#word-' + e.id, target: null }, e.term), ' ', h('span', { class: 'hint' }, firstSentence(e.definition)))));
+      if (!q && !activeLib) {
+        out.append(h('li', { class: 'hint' }, 'Type a feeling, sense, or action—or tap any category pill above to browse and 1-click insert words right at your cursor.'));
+        return;
+      }
+      const all = L.search(q, activeLib ? { library: activeLib } : {});
+      if (!all.length) { out.append(h('li', { class: 'hint' }, 'No match. Try a broader term or switch category.')); return; }
+      const start = all.length > 8 ? (offset % all.length) : 0;
+      const slice = [];
+      for (let i = 0; i < Math.min(8, all.length); i++) slice.push(all[(start + i) % all.length]);
+      slice.forEach((e) => out.append(h('li', null,
+        h('button', { type: 'button', style: 'min-height:26px;padding:1px 8px;font-size:.8rem', onclick: () => onPick(e.term), 'aria-label': 'Insert ' + e.term }, '+ Insert'), ' ',
+        h('a', { href: '#word-' + e.id, target: null }, h('strong', null, e.term)), ' ',
+        h('span', { class: 'badge', style: 'font-size:.72rem' }, e.pos), ' ',
+        h('span', { class: 'hint' }, firstSentence(e.definition)))));
     };
-    input.addEventListener('input', AOF.debounce(fill, 200));
-    return h('details', { class: 'lexside noprint' }, h('summary', null, 'Find a word in the Lexicon'),
-      input, out, h('p', { class: 'hint' }, 'Insert puts the word where your cursor was. Opening a word leaves this page; your text is saved first.'));
+
+    drawPills();
+    fill();
+    input.addEventListener('input', AOF.debounce(() => { offset = 0; fill(); }, 180));
+    return h('details', { class: 'lexside noprint' },
+      h('summary', null, 'Inline Lexicon Quick-Drawer (' + L.entries.length + ' horror words · 1-click insert)'),
+      h('div', { class: 'row wrap', style: 'margin-top:8px' }, input, shuffleBtn),
+      pillHost,
+      out,
+      h('p', { class: 'hint' }, '“+ Insert” drops the word directly at your cursor without leaving this scene.'));
   };
 })(typeof window !== 'undefined' ? window : globalThis);

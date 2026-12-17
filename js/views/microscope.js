@@ -73,7 +73,7 @@
 
   // Public helper for other screens (like Manuscript) to open Microscope pre-loaded with a scene
   V.microscopeOpen = function (pid, sceneId, text) {
-    state[pid] = Object.assign({ layers: { filter: true, tell: true, weak: true, passive: true, echo: true } }, state[pid] || {}, { sceneId: sceneId || '', text: text != null ? text : '' });
+    state[pid] = Object.assign({ layers: { cliche: true, filter: true, tell: true, weak: true, passive: true, echo: true } }, state[pid] || {}, { sceneId: sceneId || '', text: text != null ? text : '' });
     location.hash = '#microscope-' + pid;
   };
 
@@ -84,8 +84,9 @@
     const st = state[pid] = state[pid] || {
       sceneId: scenes[0] ? scenes[0].id : '',
       text: scenes[0] ? (scenes[0].text || '') : '',
-      layers: { filter: true, tell: true, weak: true, passive: true, echo: true }
+      layers: { cliche: true, filter: true, tell: true, weak: true, passive: true, echo: true }
     };
+    if (st.layers && st.layers.cliche == null) st.layers.cliche = true;
     if (st.sceneId && !st.text) {
       const found = R.get('scenes', st.sceneId);
       if (found && found.text) st.text = found.text;
@@ -112,13 +113,14 @@
 
       if (!rep.wordCount) {
         UI.put(resultsHost, h('div', { class: 'empty', style: 'margin-top:14px' },
-          h('p', null, 'No prose loaded yet. Pick a scene from your Manuscript, paste a paragraph above, or load a horror sample to inspect rhythm, sensory density, psychic distance, and Canon leaks.'),
+          h('p', null, 'No prose loaded yet. Pick a scene from your Manuscript, paste a paragraph above, or load a horror sample to inspect rhythm, sensory density, clichés, echoes, and Canon leaks.'),
           h('button', { type: 'button', class: 'primary', onclick: () => { ta.value = AOF.Microscope.SAMPLE_PASSAGE; st.sceneId = ''; sceneSel.value = ''; renderAnalysis(); } }, 'Load Sample Horror Passage')));
         return;
       }
 
-      // Layer filter checkboxes
+      // Layer filter checkboxes (6 layers including Clichés)
       const layerMeta = [
+        ['cliche', 'Clichés / Purple (' + (rep.hits.cliche || []).length + ')', 'xr-cliche'],
         ['filter', 'Filter Verbs (' + rep.hits.filter.length + ')', 'xr-filter'],
         ['tell', 'Emotion Tells (' + rep.hits.tell.length + ')', 'xr-tell'],
         ['weak', 'Weak Intensifiers (' + rep.hits.weak.length + ')', 'xr-weak'],
@@ -159,6 +161,8 @@
           h('div', { class: 'rbar' }, h('span', { style: 'width:' + pct + '%;background:' + (cnt ? 'var(--ox)' : 'var(--bad)') })));
       });
 
+      const wk = rep.weakestParagraph;
+
       UI.put(resultsHost,
         // 1. Score Card + Top Surgical Fixes
         h('section', { class: 'forge-dash', style: 'margin-top:16px' },
@@ -166,12 +170,16 @@
             h('div', null,
               h('h2', { style: 'margin:0' }, 'Horror Prose Tension Score: ' + rep.scores.overall + '%'),
               h('p', { class: 'hint', style: 'margin:4px 0 0' },
-                rep.wordCount + ' words · ' + rep.sentenceCount + ' sentences · avg ' + rep.rhythm.avgLen + ' w/sentence · variance ±' + rep.rhythm.rhythmStd + 'w · ' + rep.rhythm.shockCuts + ' shock cut(s)')),
+                rep.wordCount + ' words · ' + rep.sentenceCount + ' sentences · avg ' + rep.rhythm.avgLen + 'w (±' + rep.rhythm.rhythmStd + 'w) · ' + rep.rhythm.shockCuts + ' shock cut(s) · ' + (rep.dialoguePct || 0) + '% dialogue')),
             h('div', { class: 'row wrap' },
+              wk ? h('button', { type: 'button', onclick: () => {
+                if (V.mutateOpen) V.mutateOpen(pid, '', wk.text, wk.recommendedLens);
+                else location.hash = '#mutate-' + pid;
+              } }, 'Mutate Weakest ¶' + wk.index + ' (' + wk.score + '%) →') : null,
               h('button', { type: 'button', class: 'primary', onclick: () => {
                 if (V.mutateOpen) V.mutateOpen(pid, st.sceneId, text);
                 else location.hash = '#mutate-' + pid;
-              } }, 'Send to Prose Mutation Chamber →'))),
+              } }, 'Send Full Passage to Mutation Chamber →'))),
           h('div', { class: 'readiness-grid' }, rep.scores.pillars.map((pl) => h('div', { class: 'card', style: 'padding:10px 12px' },
             h('div', { class: 'row', style: 'justify-content:space-between' }, h('span', { class: 'hint' }, pl.label), h('strong', null, pl.pct + '%')),
             h('div', { class: 'rbar' }, h('span', { style: 'width:' + pl.pct + '%' }))))),
@@ -189,13 +197,29 @@
         }),
         sentInfo,
 
-        // 3. Interactive X-Ray Annotated Prose
+        // 3. Paragraph-by-Paragraph Tension Heatmap
+        rep.paragraphs && rep.paragraphs.length > 1 ? h('section', { style: 'margin-top:24px' },
+          h('h2', null, 'Paragraph Tension Heatmap (' + rep.paragraphs.length + ' paragraphs)'),
+          h('p', { class: 'hint' }, 'Spot flat or cliché-heavy paragraphs at a glance and send any single paragraph straight to the Mutation Chamber with its recommended lens.'),
+          h('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fit,minmax(240px,1fr))' }, rep.paragraphs.map((pg) =>
+            h('article', { class: 'card', style: 'padding:12px;border-left:4px solid ' + (pg.score < 55 ? 'var(--bad)' : pg.score < 75 ? 'var(--warn)' : 'var(--ok)') },
+              h('div', { class: 'row wrap', style: 'justify-content:space-between;margin-bottom:4px' },
+                h('strong', null, 'Paragraph ' + pg.index + (wk && wk.index === pg.index ? ' · Weakest' : '')),
+                h('span', { class: 'badge' + (pg.score < 55 ? ' b-unresolved' : ' b-canon') }, pg.score + '%')),
+              h('p', { class: 'hint', style: 'margin:0 0 6px;font-size:.82rem' }, pg.words + 'w · ' + pg.senseCues + ' sense cue(s) · ' + pg.dragHits + ' drag hit(s)'),
+              h('p', { style: 'font-size:.88rem;margin:0 0 8px' }, '“' + pg.snippet + '”'),
+              h('button', { type: 'button', style: 'min-height:30px;padding:2px 10px;font-size:.82rem', onclick: () => V.mutateOpen && V.mutateOpen(pid, '', pg.text, pg.recommendedLens) }, 'Mutate ¶' + pg.index + ' (' + pg.recommendedLens + ') →'))))) : null,
+
+        // 4. Interactive X-Ray Annotated Prose
         h('h2', { style: 'margin-top:24px' }, 'Craft X-Ray (Click Any Highlight for a Fix)'),
         layerBar,
         xrayBox,
         tipBar,
+        rep.echoSummary && rep.echoSummary.length ? h('div', { class: 'banner', style: 'margin-top:12px' },
+          h('strong', null, 'Crutch-Word Echo Radar (excluding Cast & intentional Motifs): '),
+          rep.echoSummary.map((e) => e.word + ' (×' + e.count + ')').join(' · ')) : null,
 
-        // 4. 5-Sense Density & Lexicon Prescriptions
+        // 5. 5-Sense Density & Lexicon Prescriptions
         h('div', { class: 'split', style: 'margin-top:24px' },
           h('div', null,
             h('h2', null, '5-Sense Density Radar (' + rep.senses.activeChannels + '/5 Active)'),
@@ -205,13 +229,13 @@
               h('ul', { class: 'hist' }, rep.senses.starvedParagraphs.map((sp) => h('li', null, 'Paragraph ' + sp.index + ' (' + sp.words + 'w, ' + sp.hits + ' sensory cue): “' + sp.snippet + '”')))) : null),
           h('aside', { class: 'side' },
             h('h3', null, 'Lexicon of Fear Prescriptions'),
-            h('p', { class: 'hint' }, 'Targeted words from your built-in Lexicon to cure sensory starvation or telling-emotion labels:'),
+            h('p', { class: 'hint' }, 'Targeted words from your 424-entry Lexicon to cure sensory starvation or telling-emotion labels:'),
             rep.prescriptions.length ? h('ul', { class: 'lexmini' }, rep.prescriptions.map((lx) => h('li', null,
               h('a', { href: '#word-' + lx.id }, h('strong', null, lx.term)),
               ' ', h('span', { class: 'badge' }, lx.library),
               h('div', { class: 'hint' }, lx.def)))) : h('p', { class: 'hint' }, 'All sensory channels active!'))),
 
-        // 5. Canon & Epistemic Leak Scanner
+        // 6. Canon & Epistemic Leak Scanner
         h('h2', { style: 'margin-top:24px' }, 'Canon Lock & Epistemic Leak Scanner'),
         h('div', { class: 'cards' },
           h('article', { class: 'card' },
@@ -239,8 +263,8 @@
     ta.addEventListener('input', debounced);
 
     UI.put(main,
-      h('p', { class: 'specimen' }, 'Version 3.0 · Prose Diagnostics Laboratory'),
-      h('p', { class: 'lede' }, 'Inspect sentence rhythm, 5-sense density, filter verbs, telling-emotion labels, and live Canon/Epistemic leaks—100% deterministic and offline.'),
+      h('p', { class: 'specimen' }, 'Version 5.2 · Narrative Microscope & Prose Diagnostics'),
+      h('p', { class: 'lede' }, 'Inspect sentence rhythm, horror clichés, crutch-word echoes, dialogue ratio, paragraph tension heatmap, 5-sense density, and live Canon/Epistemic leaks—100% deterministic and offline.'),
       h('div', { class: 'row wrap', style: 'margin-bottom:10px' },
         sceneSel,
         h('button', { type: 'button', onclick: () => { ta.value = AOF.Microscope.SAMPLE_PASSAGE; st.sceneId = ''; sceneSel.value = ''; renderAnalysis(); } }, 'Load Sample Horror Passage'),

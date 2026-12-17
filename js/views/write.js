@@ -197,24 +197,99 @@
         ambPinSel),
       h('div', { class: 'rbar', style: 'margin-top:8px' }, sprintBarFill));
 
-    // Phase 3: Pinned Scene Canon & Dread Margin Strip (stays accessible inside Focus Mode)
+    // Wave 2 (v5.2): Scene Word-Goal Progress Bar (persisted per scene in localStorage)
+    const goalKey = 'aof_scene_goal_' + scene.id;
+    let sceneGoal = 1000;
+    try { sceneGoal = Math.max(100, Number(localStorage.getItem(goalKey)) || 1000); } catch (_) {}
+    const goalFill = h('span', { style: 'width:0%;transition:width .25s ease' });
+    const goalTxt = h('span', { class: 'hint', style: 'font-size:.82rem' });
+    const updateGoal = () => {
+      const wc = AOF.countWords(ta.value || '');
+      const pct = Math.min(100, Math.round((wc / sceneGoal) * 100));
+      goalFill.style.width = pct + '%';
+      goalFill.style.background = pct >= 100 ? 'var(--ok)' : 'var(--ox)';
+      goalTxt.textContent = wc.toLocaleString() + ' / ' + sceneGoal.toLocaleString() + 'w (' + pct + '%)';
+    };
+    const goalSel = h('select', { 'aria-label': 'Scene word goal', style: 'width:auto;min-height:28px;padding:1px 8px;font-size:.82rem', onchange: (e) => {
+      sceneGoal = Number(e.target.value) || 1000;
+      try { localStorage.setItem(goalKey, String(sceneGoal)); } catch (_) {}
+      updateGoal();
+    } }, [500, 1000, 1500, 2000, 3000].map((n) => h('option', { value: String(n), selected: sceneGoal === n }, 'Goal: ' + n.toLocaleString() + 'w')));
+    ta.addEventListener('input', updateGoal);
+    updateGoal();
+    const goalStrip = h('div', { class: 'noprint', style: 'margin:6px 0 10px' },
+      h('div', { class: 'row wrap', style: 'justify-content:space-between;margin-bottom:4px' }, goalTxt, goalSel),
+      h('div', { class: 'rbar' }, goalFill));
+
+    // Wave 2 (v5.2): 4-Tab Story Bible, Cast, Threat & Floorplan Peek Drawer (1-click insert at cursor)
     const bid = AOF.Story ? AOF.Story.activeBranch(R, pid) : 'main';
-    const canonFacts = AOF.Story ? AOF.Story.inBranch(R, 'facts', pid, bid).filter((f) => f.status === 'canon' && !AOF.Story.isCraftFact(f)).slice(0, 8) : [];
+    const canonFacts = AOF.Story ? AOF.Story.inBranch(R, 'facts', pid, bid).filter((f) => f.status === 'canon' && !AOF.Story.isCraftFact(f)).slice(0, 10) : [];
+    const castList = AOF.Story ? AOF.Story.inBranch(R, 'characters', pid, bid) : [];
     const fg = AOF.Forge ? AOF.Forge.get(R, pid, bid) : null;
     const beats = (fg && Array.isArray(fg.beats) && fg.beats.length) ? fg.beats : [];
+    const motifs = (fg && Array.isArray(fg.motifs)) ? fg.motifs : [];
+    const rooms = (fg && fg.floorplan && Array.isArray(fg.floorplan.rooms)) ? fg.floorplan.rooms : [];
+    const threat = (fg && fg.threatAutopsy) ? fg.threatAutopsy : null;
     const sceneBetaNotes = (fg && Array.isArray(fg.betaNotes)) ? fg.betaNotes.filter((n) => !n.resolved && n.sceneId === scene.id) : [];
+
+    let peekTab = 'canon';
+    const peekTabsHost = h('div', { class: 'chips', style: 'margin:8px 0' });
+    const peekBody = h('div');
+    const drawPeek = () => {
+      const tabs = [
+        ['canon', 'Canon & Beats (' + canonFacts.length + ')'],
+        ['cast', 'Cast (' + castList.length + ')'],
+        ['threat', 'Threat & Motifs (' + motifs.length + ')'],
+        ['rooms', 'Rooms (' + rooms.length + ')']
+      ];
+      UI.put(peekTabsHost, tabs.map(([k, lbl]) =>
+        h('button', { type: 'button', class: 'chip' + (peekTab === k ? ' on' : ''), style: 'min-height:28px;padding:2px 9px;font-size:.82rem', onclick: () => { peekTab = k; drawPeek(); } }, lbl)));
+
+      if (peekTab === 'canon') {
+        UI.put(peekBody,
+          h('div', { class: 'row wrap', style: 'margin-bottom:8px' },
+            scene.pov ? h('span', { class: 'badge' }, 'POV: ' + scene.pov) : null,
+            scene.tense ? h('span', { class: 'badge' }, 'Tense: ' + scene.tense) : null),
+          sceneBetaNotes.length ? h('div', { style: 'margin-bottom:10px' },
+            h('strong', null, 'Open Beta Reader Margin Notes for This Scene:'),
+            h('ul', { class: 'hist' }, sceneBetaNotes.map((n) => h('li', null, h('span', { class: 'badge b-unresolved' }, String(n.tag || 'note').toUpperCase()), ' ', n.comment || n.snippet)))) : null,
+          beats.length ? h('div', { style: 'margin-bottom:10px' },
+            h('strong', null, 'Active 7-Beat Dread Spine:'),
+            h('div', { class: 'chips', style: 'margin-top:6px' }, beats.map((b, i) => h('span', { class: 'badge' }, (i + 1) + '. ' + (b.label || b.title || 'Beat') + ' (' + (b.dread || 5) + '/10)')))) : null,
+          canonFacts.length ? h('ul', { class: 'hist' }, canonFacts.map((f) => h('li', null, f.statement))) : h('p', { class: 'hint' }, 'No locked Canon facts in this version yet.'));
+      } else if (peekTab === 'cast') {
+        UI.put(peekBody, castList.length
+          ? h('div', null,
+              h('p', { class: 'hint', style: 'margin:0 0 6px' }, 'Tap any character to insert their name directly at your cursor:'),
+              h('div', { class: 'chips' }, castList.map((c) => h('button', { type: 'button', class: 'chip', style: 'min-height:28px;padding:2px 9px;font-size:.84rem', onclick: () => V.insertAtCursor(ta, c.name) }, '+ ' + c.name + (c.role ? ' · ' + c.role : '')))))
+          : h('p', { class: 'hint' }, 'No characters added yet—seed your Cast in Guided Forge or Story Bible.'));
+      } else if (peekTab === 'threat') {
+        UI.put(peekBody,
+          threat && (threat.name || threat.euphemism || threat.rules)
+            ? h('div', { style: 'margin-bottom:10px' },
+                threat.name ? h('p', { style: 'margin:0 0 4px' }, h('strong', null, 'Threat: '), threat.name, ' ', h('button', { type: 'button', style: 'min-height:24px;padding:1px 7px;font-size:.78rem', onclick: () => V.insertAtCursor(ta, threat.name) }, '+ Insert')) : null,
+                threat.euphemism ? h('p', { style: 'margin:0 0 4px' }, h('strong', null, 'Polite Euphemism: '), threat.euphemism, ' ', h('button', { type: 'button', style: 'min-height:24px;padding:1px 7px;font-size:.78rem', onclick: () => V.insertAtCursor(ta, threat.euphemism) }, '+ Insert')) : null,
+                threat.rules ? h('p', { class: 'hint', style: 'margin:0' }, 'Rules: ' + threat.rules) : null)
+            : h('p', { class: 'hint', style: 'margin:0 0 8px' }, 'Configure your Threat Autopsy in Craft Lab to pin its rules & euphemisms here.'),
+          motifs.length
+            ? h('div', null,
+                h('strong', null, 'Recurring Motifs (tap to insert):'),
+                h('div', { class: 'chips', style: 'margin-top:6px' }, motifs.map((m) => h('button', { type: 'button', class: 'chip', style: 'min-height:28px;padding:2px 9px;font-size:.84rem', onclick: () => V.insertAtCursor(ta, m.term) }, '+ ' + m.term))))
+            : h('p', { class: 'hint' }, 'No motifs tracked yet—add them in Craft Lab.'));
+      } else {
+        UI.put(peekBody, rooms.length
+          ? h('div', null,
+              h('p', { class: 'hint', style: 'margin:0 0 6px' }, 'Setting Architect floorplan rooms (tap to insert at cursor):'),
+              h('div', { class: 'chips' }, rooms.map((rm) => h('button', { type: 'button', class: 'chip', style: 'min-height:28px;padding:2px 9px;font-size:.84rem', onclick: () => V.insertAtCursor(ta, rm.name) }, '+ ' + rm.name + ' [' + String(rm.exit || 'open').toUpperCase() + ']'))))
+          : h('p', { class: 'hint' }, 'No rooms mapped yet—sketch your floorplan in the Setting Map tab.'));
+      }
+    };
+    drawPeek();
+
     const canonPin = h('details', { class: 'canon-pin noprint' },
-      h('summary', null, 'Pinned Scene Canon, Dread & Beta Notes (' + canonFacts.length + ' canon' + (beats.length ? ' · ' + beats.length + ' beats' : '') + (sceneBetaNotes.length ? ' · ' + sceneBetaNotes.length + ' beta note' + (sceneBetaNotes.length === 1 ? '' : 's') : '') + ')'),
-      h('div', { class: 'row wrap', style: 'margin:8px 0' },
-        scene.pov ? h('span', { class: 'badge' }, 'POV: ' + scene.pov) : null,
-        scene.tense ? h('span', { class: 'badge' }, 'Tense: ' + scene.tense) : null),
-      sceneBetaNotes.length ? h('div', { style: 'margin-bottom:10px' },
-        h('strong', null, 'Open Beta Reader Margin Notes for This Scene:'),
-        h('ul', { class: 'hist' }, sceneBetaNotes.map((n) => h('li', null, h('span', { class: 'badge b-unresolved' }, String(n.tag || 'note').toUpperCase()), ' ', n.comment || n.snippet)))) : null,
-      beats.length ? h('div', { style: 'margin-bottom:10px' },
-        h('strong', null, 'Active 7-Beat Dread Spine:'),
-        h('div', { class: 'chips', style: 'margin-top:6px' }, beats.map((b, i) => h('span', { class: 'badge' }, (i + 1) + '. ' + (b.label || b.title || 'Beat') + ' (' + (b.dread || 5) + '/10)')))) : null,
-      canonFacts.length ? h('ul', { class: 'hist' }, canonFacts.map((f) => h('li', null, f.statement))) : h('p', { class: 'hint' }, 'No locked Canon facts in this version yet.'));
+      h('summary', null, 'Story Bible, Cast, Threat & Room Peek (' + canonFacts.length + ' canon · ' + castList.length + ' cast' + (sceneBetaNotes.length ? ' · ' + sceneBetaNotes.length + ' beta' : '') + ')'),
+      peekTabsHost,
+      peekBody);
 
     const telem = h('div', { class: 'ms-telemetry noprint', 'aria-live': 'polite' });
     const updateTelem = AOF.debounce(() => {
@@ -222,11 +297,15 @@
       const txt = ta.value || '';
       if (!txt.trim()) { telem.textContent = ''; return; }
       const r = AOF.Microscope.analyze(txt, { repo: R, pid });
+      const clicheN = (r.hits.cliche || []).length;
+      const wk = r.weakestParagraph;
       UI.put(telem,
         h('span', { class: 'badge b-canon' }, 'Tension ' + r.scores.overall + '%'),
-        h('span', { class: 'hint' }, 'Avg ' + r.rhythm.avgLen + 'w/sent (±' + r.rhythm.rhythmStd + 'w)'),
+        h('span', { class: 'hint' }, 'Avg ' + r.rhythm.avgLen + 'w (±' + r.rhythm.rhythmStd + 'w)'),
         h('span', { class: 'hint' }, 'Senses ' + r.senses.activeChannels + '/5'),
-        h('span', { class: 'hint' }, 'Filters ' + r.hits.filter.length + ' · Tells ' + r.hits.tell.length));
+        h('span', { class: 'hint' }, (r.dialoguePct || 0) + '% dialogue'),
+        h('span', { class: 'hint' }, 'Filters ' + r.hits.filter.length + ' · Tells ' + r.hits.tell.length + (clicheN ? ' · Clichés ' + clicheN : '')),
+        wk && r.paragraphs && r.paragraphs.length > 1 ? h('button', { type: 'button', style: 'min-height:26px;padding:1px 8px;font-size:.78rem', onclick: () => { flush(); V.mutateOpen && V.mutateOpen(pid, '', wk.text, wk.recommendedLens); } }, 'Mutate weakest ¶' + wk.index + ' →') : null);
     }, 350);
     ta.addEventListener('input', updateTelem);
     updateTelem();
@@ -243,6 +322,7 @@
         h('button', { type: 'button', onclick: async () => { flush(); const t = await ask('Rename scene', 'Title', scene.title); if (t != null) run(() => M.rename(R, 'scenes', scene.id, t)); } }, 'Rename'),
         focusBtn),
       h('div', { class: 'row wrap' }, status, ' · ', words),
+      goalStrip,
       sanctuaryHud,
       canonPin,
       ta,

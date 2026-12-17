@@ -25,10 +25,10 @@
 
   // What each mode holds right now.
   const MODE_NOW = {
-    apprentice: 'Live in v5.1: Story Construction (197 questions across 19 banks + 42 live Turn-the-Knife probes), 424-entry Complete Lexicon, 30 Craft Lessons, Pass 2 Guided Forge, Craft Lab, and Narrative Microscope.',
-    experimentalist: 'Live in v5.1: Story-Aware Wildcards (132 patterns, 8 subgenre flavor packs, 18 combiners), Prose Mutation Chamber, Visual Setting & Trap Map, Corkboard & Dual Timeline, and What-If Branching Lab.',
-    author: 'Live in v5.1: Manuscript Focus Sanctuary (Unforgiving Sprint Mode, Scene-Linked Soundscapes, live Telemetry, EPUB/DOCX/RTF/XHTML exports), Book & Beta-Reader Studio, Story Bible with Canon Lock, and Private Gist Sync.',
-    collaborator: 'Live in v5.1: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge, or Browser-Only BYOK / Local Ollama), plus 32 Flexible Fragment Exercises with Story Bible quick-fill chips.'
+    apprentice: 'Live in v5.2: Story Construction (197 questions across 19 banks + 42 live Turn-the-Knife probes), 424-entry Complete Lexicon, 30 Craft Lessons, Pass 2 Guided Forge, Craft Lab, and Upgraded Narrative Microscope (Cliché & Paragraph Heatmap).',
+    experimentalist: 'Live in v5.2: Prose Mutation Chamber (10 horror lenses + 3-Lens Side-by-Side Compare + word diff), Story-Aware Wildcards (132 patterns, 8 flavor packs, 18 combiners), Visual Setting & Trap Map, Corkboard, and What-If Branching.',
+    author: 'Live in v5.2: Manuscript Focus Sanctuary (Word-Goal Bar, 4-tab Story Bible/Threat Peek, Inline 424-Word Lexicon Drawer, Unforgiving Sprint Mode, Scene-Linked Soundscapes, EPUB/DOCX/RTF exports), Book & Beta Studio, and Gist Sync.',
+    collaborator: 'Live in v5.2: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge, or Browser-Only BYOK / Local Ollama), plus 32 Flexible Fragment Exercises with Story Bible quick-fill chips.'
   };
 
   // ---------- home ----------
@@ -36,7 +36,7 @@
     const last = app().appstate.lastProjectId && app().repo.get('projects', app().appstate.lastProjectId);
     const usable = last && !last.deletedAt ? last : null;
     UI.put(main, 
-      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v5.1'),
+      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v5.2'),
       h('h1', null, 'What would you like to work on?'),
       h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type—even offline.'),
       h('div', { class: 'intents' },

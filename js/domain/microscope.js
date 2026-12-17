@@ -47,6 +47,24 @@
 
   const PASSIVE_RE = /\b(was|were|is|are|been|be|being)\s+([a-z]{3,}ed|taken|given|seen|heard|found|made|held|kept|left|brought|drawn|driven|broken|torn|cut|hung|written|shut|struck|thrown|bound|hidden)\b/gi;
 
+  const HORROR_CLICHES = [
+    [/\b(?:a\s+)?chill\s+(?:ran|went|shot|crept)\s+down\s+(?:my|her|his|their)\s+spine\b/gi, 'Tired horror cliché. Show temperature on a specific spot (back of the neck, bare ankles, palms) instead.'],
+    [/\b(?:my|her|his|their)\s+blood\s+(?:ran|turned|went)\s+cold\b/gi, 'Overused fear cliché. Try an involuntary action—setting down a cup, losing the next syllable, or counting breaths.'],
+    [/\b(?:my|her|his|their)\s+heart\s+(?:pounded|raced|hammered|thudded|skipped\s+a\s+beat)\b/gi, 'Default thriller reflex. Ground panic in breath, teeth, hands, or stillness instead.'],
+    [/\blet\s+out\s+a\s+breath\s+(?:I|she|he|they)\s+didn[’']t\s+(?:know|realize)\s+(?:I|she|he|they)\s+(?:was|were)\s+holding\b/gi, 'Classic workshop cliché. Just describe the sharp exhale or aching ribs directly.'],
+    [/\bdeafening\s+silence\b/gi, 'Cliché oxymoron. Name the tiny sound left behind when the room goes quiet (a fridge hum, a radiator tick, breath).'],
+    [/\bblood[- ]curdling\b/gi, 'Melodramatic purple adjective. Describe the actual acoustic quality of the sound (wet, thin, flat, polite).'],
+    [/\bsent\s+shivers?\s+down\b/gi, 'Cliché body shorthand. Show skin, hair, or a micro-flinch in concrete detail.'],
+    [/\bhair\s+stood\s+on\s+end\b/gi, 'Overused physical shortcut. Replace with an exact localized sensation.'],
+    [/\beyes?\s+widened\s+in\s+(?:horror|terror|fear|shock)\b/gi, 'Stagey reaction cliché. Show what the character stops doing—or looks away from.'],
+    [/\bfrozen\s+in\s+(?:fear|terror|horror|place)\b/gi, 'Telling freeze cliché. Describe the halted ordinary gesture (fork halfway to mouth, keys silent in the palm).'],
+    [/\b(?:unbeknownst\s+to|little\s+did\s+(?:I|she|he|they)\s+know)\b/gi, 'Heavy-handed narrator foreshadowing. Plant a quiet concrete clue earlier instead of winking at the reader.'],
+    [/\bdarkness\s+(?:consumed|swallowed|engulfed|crept)\b/gi, 'Purple gothic cliché. Specify which light source died or what surface disappeared into shadow.'],
+    [/\b(?:spine[- ]tingling|bone[- ]chilling|hair[- ]raising)\b/gi, 'Jacket-blurb adjective—cut it and let the concrete image chill the reader.'],
+    [/\b(?:ominous|sinister|eerie|ghastly|macabre|unsettling)\b/gi, 'Atmosphere label (“$0”). Let physical evidence (wear, silence, impossible count) earn the feeling without naming it.'],
+    [/\bit\s+was\s+as\s+if\b/gi, 'Softening hedge (“it was as if”). Commit to the image directly or cut the metaphor.']
+  ];
+
   const SENSES = {
     sight: {
       label: 'Sight & Light',
@@ -203,29 +221,58 @@
     const passiveHits = findRegexHits(raw, PASSIVE_RE, 'passive', (m) =>
       'Passive construction (“' + m + '”). Unless you want clinical institutional evasion, make the threat or object act directly.'
     );
+    const clicheHits = [];
+    for (const [cre, tip] of HORROR_CLICHES) {
+      clicheHits.push(...findRegexHits(raw, cre, 'cliche', (m) => tip.replace('$0', m)));
+    }
 
-    // Close-proximity word echoes (same >=5-char non-stopword within 35 words)
+    // Build cast & intentional motif ignore set so Echo Radar never flags protagonist names or chosen motifs
+    const intentionalTerms = new Set();
+    if (ctx.repo && ctx.pid && AOF.Story) {
+      const b0 = ctx.bid || AOF.Story.activeBranch(ctx.repo, ctx.pid);
+      AOF.Story.inBranch(ctx.repo, 'characters', ctx.pid, b0).forEach((c) => {
+        String(c.name || '').toLowerCase().split(/\s+/).forEach((p) => { if (p.length >= 3) intentionalTerms.add(p); });
+      });
+      const fg0 = AOF.Forge ? AOF.Forge.get(ctx.repo, ctx.pid, b0) : null;
+      if (fg0 && Array.isArray(fg0.motifs)) {
+        fg0.motifs.forEach((m) => String(m.term || '').toLowerCase().split(/\s+/).forEach((p) => { if (p.length >= 4) intentionalTerms.add(p); }));
+      }
+    }
+
+    // Close-proximity word echoes (same >=5-char non-stopword within 55 words, skipping cast & intentional motifs)
     const echoHits = [];
+    const wordFreq = new Map();
     const tokenRe = /\b[a-zA-Z]{5,}\b/g;
     const seenAt = new Map();
     let tm, wIdx = 0;
     while ((tm = tokenRe.exec(raw))) {
       const lw = tm[0].toLowerCase();
       wIdx++;
-      if (!STOPWORDS.has(lw)) {
+      if (!STOPWORDS.has(lw) && !intentionalTerms.has(lw)) {
+        wordFreq.set(lw, (wordFreq.get(lw) || 0) + 1);
         const prev = seenAt.get(lw);
-        if (prev && wIdx - prev.wIdx <= 32) {
+        if (prev && wIdx - prev.wIdx <= 55) {
           echoHits.push({
             kind: 'echo',
             start: tm.index,
             end: tm.index + tm[0].length,
             match: tm[0],
-            tip: 'Close echo: “' + tm[0] + '” appeared ' + (wIdx - prev.wIdx) + ' content words earlier. Swap with a sharper synonym unless repeating for hypnosis.'
+            tip: 'Close echo: “' + tm[0] + '” appeared ' + (wIdx - prev.wIdx) + ' content words earlier. Swap with a sharper Lexicon term unless repeating for hypnosis.'
           });
         }
         seenAt.set(lw, { wIdx, at: tm.index });
       }
     }
+    const echoSummary = Array.from(wordFreq.entries())
+      .filter(([, cnt]) => cnt >= 3)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6)
+      .map(([word, count]) => ({ word, count }));
+
+    // Dialogue vs Narration ratio
+    const quotedMatches = raw.match(/[“"][^”"\n]{2,}[”"]/g) || [];
+    const dialogueWords = quotedMatches.reduce((acc, q) => acc + AOF.countWords(q), 0);
+    const dialoguePct = wordCount ? Math.min(100, Math.round((dialogueWords / wordCount) * 100)) : 0;
 
     // 3. 5-Sense Density & Sensory Starvation Radar
     const lexExtra = buildLexiconSets();
@@ -243,17 +290,42 @@
     const totalSensory = Object.values(senseCounts).reduce((a, b) => a + b, 0);
     const activeChannels = Object.values(senseCounts).filter((n) => n > 0).length;
 
-    // Paragraph-level sensory starvation
+    // Paragraph-level sensory starvation & Tension Heatmap
     const paragraphs = raw.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
     const starvedParagraphs = [];
+    const paragraphScores = [];
     const allSenseWords = new Set();
     Object.keys(SENSES).forEach((k) => { SENSES[k].words.forEach((w) => allSenseWords.add(w)); lexExtra[k].forEach((w) => allSenseWords.add(w)); });
     paragraphs.forEach((p, idx) => {
       const pw = p.split(/\s+/).filter((w) => /[a-z0-9]/i.test(w));
-      if (pw.length < 35) return;
-      const hits = pw.filter((w) => allSenseWords.has(w.toLowerCase().replace(/[^a-z'-]/g, ''))).length;
-      if (hits <= 1) starvedParagraphs.push({ index: idx + 1, words: pw.length, hits, snippet: p.slice(0, 95) + (p.length > 95 ? '…' : '') });
+      const pSense = pw.filter((w) => allSenseWords.has(w.toLowerCase().replace(/[^a-z'-]/g, ''))).length;
+      const pFilters = findRegexHits(p, filterRe, 'filter', () => '').length;
+      const pTells = findRegexHits(p, tellRe, 'tell', () => '').length;
+      const pWeak = findRegexHits(p, weakRe, 'weak', () => '').length;
+      let pCliche = 0;
+      for (const [cre] of HORROR_CLICHES) pCliche += findRegexHits(p, cre, 'cliche', () => '').length;
+      const pSents = splitSentences(p);
+      const pAvg = pSents.length ? pSents.reduce((a, b) => a + b.words, 0) / pSents.length : 0;
+      const drag = pFilters * 6 + pTells * 10 + pWeak * 4 + pCliche * 11;
+      const pScore = Math.max(15, Math.min(100, Math.round(72 + Math.min(22, pSense * 7) - drag - (pw.length >= 35 && pSense <= 1 ? 14 : 0))));
+      const recLens = pCliche > 0 ? 'understate' : pTells > 0 ? 'visceral' : pFilters >= 2 ? 'strip' : (pw.length >= 35 && pSense <= 1) ? 'decay' : pAvg > 20 ? 'staccato' : 'slowburn';
+      paragraphScores.push({
+        index: idx + 1,
+        text: p,
+        words: pw.length,
+        senseCues: pSense,
+        dragHits: pFilters + pTells + pWeak + pCliche,
+        score: pScore,
+        recommendedLens: recLens,
+        snippet: p.slice(0, 110) + (p.length > 110 ? '…' : '')
+      });
+      if (pw.length >= 35 && pSense <= 1) {
+        starvedParagraphs.push({ index: idx + 1, words: pw.length, hits: pSense, snippet: p.slice(0, 95) + (p.length > 95 ? '…' : '') });
+      }
     });
+    const weakestParagraph = paragraphScores.length
+      ? paragraphScores.slice().sort((a, b) => a.score - b.score || b.dragHits - a.dragHits)[0]
+      : null;
 
     // Missing sensory prescriptions from Lexicon
     const missingSenses = Object.keys(SENSES).filter((k) => senseCounts[k] === 0);
@@ -329,14 +401,22 @@
       : Math.max(20, Math.min(100, Math.round(55 + Math.min(35, rhythmStd * 5) + shockCuts.length * 8 - monotonyIdx.size * 6)));
     const sensoryScore = !wordCount ? 0
       : Math.max(15, Math.min(100, Math.round(activeChannels * 15 + Math.min(25, per100(totalSensory) * 3) - starvedParagraphs.length * 12)));
-    const distancePenalty = per100(filterHits.length * 2 + tellHits.length * 3 + weakHits.length * 1.2 + passiveHits.length * 1);
+    const distancePenalty = per100(filterHits.length * 2 + tellHits.length * 3 + weakHits.length * 1.2 + passiveHits.length * 1 + clicheHits.length * 3.5);
     const immediacyScore = !wordCount ? 0 : Math.max(15, Math.min(100, Math.round(100 - distancePenalty * 4.2)));
     const canonScore = !wordCount ? 0
       : Math.max(20, Math.min(100, 82 + Math.min(18, canonReport.anchored.length * 6) - canonReport.placeholders.length * 15 - canonReport.leaks.length * 10));
     const overall = !wordCount ? 0 : Math.round((rhythmScore + sensoryScore + immediacyScore + canonScore) / 4);
 
-    // 6. Top 3 Hand-Holding Surgical Fixes
+    // 6. Top Surgical Fixes
     const fixes = [];
+    if (clicheHits.length >= 1) {
+      fixes.push({
+        sev: 'bad',
+        title: 'Cut ' + clicheHits.length + ' horror cliché / purple-prose shortcut(s)',
+        detail: 'Caught “' + clicheHits[0].match + '”. Replace familiar horror shorthand with understated physical evidence via Chilling Understatement or Sensory Rot.',
+        lens: 'understate'
+      });
+    }
     if (filterHits.length >= 2) {
       fixes.push({
         sev: 'warn',
@@ -358,7 +438,7 @@
         sev: 'warn',
         title: 'Anchor missing sensory channels (' + missingSenses.map((k) => SENSES[k].label).join(', ') + ')',
         detail: 'Horror hits hardest through smell, sound, and temperature—the senses the reader cannot look away from.',
-        lens: 'visceral'
+        lens: 'decay'
       });
     }
     if (monotonyIdx.size >= 4 || (sentences.length >= 5 && rhythmStd < 3.5)) {
@@ -367,6 +447,21 @@
         title: 'Break rhythmic monotony (variance ' + rhythmStd + ' words)',
         detail: 'Vary long hypnotic dread sentences (20+ words) with sudden 3–5 word shock cuts. Try Staccato Panic Cut or Gothic Slow-Burn.',
         lens: avgLen > 16 ? 'staccato' : 'slowburn'
+      });
+    }
+    if (wordCount >= 220 && dialoguePct === 0) {
+      fixes.push({
+        sev: 'warn',
+        title: 'Wall-of-narration check (0% dialogue)',
+        detail: 'Long stretches without a spoken line or overheard fragment can blur pacing—unless intentional isolation is your point.',
+        lens: null
+      });
+    } else if (wordCount >= 180 && dialoguePct >= 75 && activeChannels <= 2) {
+      fixes.push({
+        sev: 'warn',
+        title: 'Floating dialogue check (' + dialoguePct + '% dialogue, only ' + activeChannels + '/5 senses)',
+        detail: 'Ground spoken exchanges with physical actions, objects, and silences between lines.',
+        lens: 'decay'
       });
     }
     if (canonReport.placeholders.length) {
@@ -389,23 +484,27 @@
       fixes.push({
         sev: 'ok',
         title: 'Strong dread mechanics—ready to push register even further',
-        detail: 'Immediacy, rhythm, and sensory grounding look sharp. Experiment with Clinical Sterility or Gaslight Doubt in the Mutation Chamber to test alternate tones.',
+        detail: 'Immediacy, rhythm, and sensory grounding look sharp. Experiment with Clinical Sterility, Folk Omen, or Understatement in the Mutation Chamber to test alternate tones.',
         lens: 'clinical'
       });
     }
 
     const allHits = []
-      .concat(filterHits, tellHits, weakHits, passiveHits, echoHits)
+      .concat(clicheHits, filterHits, tellHits, weakHits, passiveHits, echoHits)
       .sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
 
     return {
       wordCount,
       sentenceCount: sentences.length,
       paragraphCount: paragraphs.length,
+      dialoguePct,
       sentences,
+      paragraphs: paragraphScores,
+      weakestParagraph,
+      echoSummary,
       rhythm: { avgLen, rhythmStd, shortBeats, longBuilds, monotonyCount: monotonyIdx.size, shockCuts: shockCuts.length },
       senses: { counts: senseCounts, matches: senseMatches, total: totalSensory, activeChannels, missingSenses, starvedParagraphs, meta: SENSES },
-      hits: { filter: filterHits, tell: tellHits, weak: weakHits, passive: passiveHits, echo: echoHits, all: allHits },
+      hits: { cliche: clicheHits, filter: filterHits, tell: tellHits, weak: weakHits, passive: passiveHits, echo: echoHits, all: allHits },
       canon: canonReport,
       prescriptions: dedupPrescriptions.slice(0, 8),
       scores: {
@@ -417,7 +516,7 @@
           { key: 'canon', label: 'Canon & Epistemic Fit', pct: canonScore }
         ]
       },
-      fixes: fixes.slice(0, 4)
+      fixes: fixes.slice(0, 5)
     };
   };
 

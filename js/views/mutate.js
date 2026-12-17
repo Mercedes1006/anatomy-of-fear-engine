@@ -30,8 +30,10 @@
       lens: 'strip',
       intensity: 2,
       viewMode: 'diff',
+      compareKeys: ['strip', 'visceral', 'understate'],
       editedAfter: null
     };
+    if (!Array.isArray(st.compareKeys) || st.compareKeys.length < 3) st.compareKeys = ['strip', 'visceral', 'understate'];
     if (st.sceneId && !st.text) {
       const sc = R.get('scenes', st.sceneId);
       if (sc && sc.text) st.text = sc.text;
@@ -44,10 +46,10 @@
     );
     const inputTa = h('textarea', { rows: 6, placeholder: 'Choose a Manuscript scene above, paste a passage, or load the sample horror passage to experiment…' }, st.text || '');
     const intensitySel = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Mutation intensity' },
-      [[1, '1 · Subtle'], [2, '2 · Moderate'], [3, '3 · Extreme']].map(([v, lbl]) => {
+      [[1, '1 · Subtle'], [2, '2 · Sharp'], [3, '3 · Ruthless']].map(([v, lbl]) => {
         const inp = h('input', { type: 'radio', name: 'mut-int', value: String(v), checked: st.intensity === v });
         inp.addEventListener('change', () => { st.intensity = v; st.editedAfter = null; drawChamber(); });
-        return h('label', { class: 'chip' }, inp, lbl);
+        return h('label', { class: 'chip' + (st.intensity === v ? ' on' : '') }, inp, lbl);
       }));
 
     const lensHost = h('div', { class: 'lens-grid' });
@@ -74,7 +76,7 @@
       st.text = raw;
       if (!raw.trim()) {
         UI.put(outHost, h('div', { class: 'empty', style: 'margin-top:16px' },
-          h('p', null, 'Load a Manuscript scene or paste a horror paragraph above to test all 6 mutation lenses side-by-side.'),
+          h('p', null, 'Load a Manuscript scene or paste a horror paragraph above to test all ' + AOF.Mutate.LENSES.length + ' mutation lenses—or compare 3 lenses side-by-side.'),
           h('button', { type: 'button', class: 'primary', onclick: () => {
             inputTa.value = AOF.Microscope ? AOF.Microscope.SAMPLE_PASSAGE : 'She saw the heavy steel latch click shut and felt very terrified.';
             st.sceneId = ''; sceneSel.value = ''; st.editedAfter = null; drawChamber();
@@ -109,9 +111,9 @@
         }));
       }
 
-      // Diff vs Clean vs Edit Output tabs
+      // Diff vs Clean vs Edit vs 3-Lens Side-by-Side Compare tabs
       const modeBtns = h('div', { class: 'row wrap', style: 'margin-bottom:10px' },
-        [['diff', 'Word-Level Diff'], ['clean', 'Side-by-Side Clean'], ['edit', 'Polish Output']].map(([m, lbl]) =>
+        [['diff', 'Word-Level Diff'], ['clean', 'Before / After'], ['compare3', 'Compare 3 Lenses Side-by-Side'], ['edit', 'Polish Output']].map(([m, lbl]) =>
           h('button', { type: 'button', class: 'chip' + (st.viewMode === m ? ' on' : ''), onclick: () => { st.viewMode = m; drawChamber(); } }, lbl)));
 
       let panel;
@@ -128,6 +130,27 @@
         panel = h('div', { class: 'compare' },
           h('div', { class: 'card' }, h('h3', null, 'Original (' + res.beforeWords + ' words)'), h('div', { class: 'ftext' }, res.before)),
           h('div', { class: 'card', style: 'border-left:4px solid var(--ox)' }, h('h3', null, 'Mutated · ' + res.lens.name + ' (' + AOF.countWords(finalOut) + ' words)'), h('div', { class: 'ftext' }, finalOut)));
+      } else if (st.viewMode === 'compare3') {
+        const runs = AOF.Mutate.compareLenses(raw, st.compareKeys, st.intensity, { repo: R, pid, bid: ctx.bid });
+        panel = h('div', null,
+          h('p', { class: 'hint', style: 'margin-bottom:8px' }, 'Compare three horror lenses simultaneously at intensity ' + st.intensity + '—swap any column below, then click “Adopt This Version” to polish or apply it.'),
+          h('div', { class: 'cards', style: 'grid-template-columns:repeat(auto-fit,minmax(240px,1fr))' }, runs.map((cr, idx) => {
+            const pickSel = h('select', { 'aria-label': 'Comparison lens ' + (idx + 1), style: 'margin-bottom:8px', onchange: (e) => {
+              st.compareKeys[idx] = e.target.value; drawChamber();
+            } }, AOF.Mutate.LENSES.map((l) => h('option', { value: l.key, selected: l.key === cr.lens.key }, l.name)));
+            const deltaTxt = cr.scoreDelta == null ? '' : ('Tension ' + cr.nextScore + '% (' + (cr.scoreDelta >= 0 ? '+' : '') + cr.scoreDelta + ')');
+            return h('article', { class: 'card', style: 'border-top:3px solid ' + (cr.scoreDelta > 0 ? 'var(--ok)' : 'var(--ox)') },
+              pickSel,
+              h('div', { class: 'row wrap', style: 'justify-content:space-between;margin-bottom:6px' },
+                h('span', { class: 'badge' + (cr.scoreDelta > 0 ? ' b-canon' : '') }, deltaTxt || cr.lens.tag),
+                h('span', { class: 'hint' }, cr.afterWords + 'w')),
+              h('div', { class: 'ftext', style: 'font-size:.93rem;max-height:260px;overflow:auto;margin-bottom:10px' }, cr.after),
+              h('div', { class: 'row wrap' },
+                h('button', { type: 'button', class: 'primary', style: 'min-height:32px;padding:3px 10px;font-size:.85rem', onclick: () => {
+                  st.lens = cr.lens.key; st.editedAfter = cr.after; st.viewMode = 'edit'; drawLenses(); drawChamber();
+                  UI.toast('Adopted ' + cr.lens.name + ' into Polish Output.');
+                } }, 'Adopt This Version →')));
+          })));
       } else {
         const editTa = h('textarea', { rows: 8, 'aria-label': 'Polish mutated prose before applying' }, finalOut);
         editTa.addEventListener('input', () => { st.editedAfter = editTa.value; });
@@ -139,10 +162,10 @@
       UI.put(outHost,
         h('section', { class: 'forge-dash', style: 'margin-top:18px' },
           h('div', { class: 'row wrap', style: 'justify-content:space-between' },
-            h('h2', { style: 'margin:0' }, res.lens.name),
+            h('h2', { style: 'margin:0' }, st.viewMode === 'compare3' ? '3-Lens Side-by-Side Comparison' : res.lens.name),
             h('span', { class: 'hint' }, res.beforeWords + 'w → ' + AOF.countWords(finalOut) + 'w')),
-          h('ul', { class: 'hist', style: 'margin:8px 0 12px' }, res.notes.map((n) => h('li', null, n))),
-          deltaStrip,
+          st.viewMode !== 'compare3' ? h('ul', { class: 'hist', style: 'margin:8px 0 12px' }, res.notes.map((n) => h('li', null, n))) : null,
+          st.viewMode !== 'compare3' ? deltaStrip : null,
           modeBtns,
           panel,
           h('div', { class: 'row wrap', style: 'margin-top:14px' },
@@ -187,17 +210,18 @@
     inputTa.addEventListener('input', debounced);
 
     UI.put(main,
-      h('p', { class: 'specimen' }, 'Version 3.0 · Prose Mutation Laboratory'),
-      h('p', { class: 'lede' }, 'Experiment on any paragraph or scene through six horror rewriting lenses—compare word-by-word diffs, stack lenses, and apply safely with automatic Manuscript Revisions.'),
+      h('p', { class: 'specimen' }, 'Version 5.2 · Prose Mutation Laboratory (10 Lenses)'),
+      h('p', { class: 'lede' }, 'Experiment on any paragraph or scene through ten horror rewriting lenses—compare word-by-word diffs, view three lenses side-by-side, stack lenses, and apply safely with automatic Manuscript Revisions.'),
       h('div', { class: 'row wrap', style: 'margin-bottom:10px' },
         sceneSel,
         h('button', { type: 'button', onclick: () => {
           inputTa.value = AOF.Microscope ? AOF.Microscope.SAMPLE_PASSAGE : 'She saw the heavy steel latch click shut and felt very terrified.';
           st.sceneId = ''; sceneSel.value = ''; st.editedAfter = null; drawChamber();
         } }, 'Load Sample Horror Passage'),
+        h('button', { type: 'button', onclick: () => { st.viewMode = 'compare3'; drawChamber(); } }, 'Compare 3 Lenses Side-by-Side'),
         st.sceneId ? h('a', { class: 'btn', href: '#write-' + pid }, 'Back to Manuscript') : null),
       inputTa,
-      h('h3', { style: 'margin:16px 0 8px' }, '1. Choose a Horror Mutation Lens'),
+      h('h3', { style: 'margin:16px 0 8px' }, '1. Choose a Horror Mutation Lens (' + AOF.Mutate.LENSES.length + ')'),
       lensHost,
       h('div', { class: 'row wrap', style: 'margin-top:12px' }, h('strong', null, '2. Intensity:'), intensitySel),
       outHost
