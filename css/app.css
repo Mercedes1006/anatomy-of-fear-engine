@@ -25,10 +25,17 @@ a{color:var(--ox)}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--panel);padding:8px;z-index:9}
 
 /* masthead */
-header.mast{border-bottom:1px solid var(--rule);background:var(--panel)}
-.mast-in{max-width:1180px;margin:0 auto;padding:14px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:baseline}
-.wordmark{font-family:"Cormorant Garamond",Palatino,Georgia,serif;font-size:1.5rem;font-weight:700;color:var(--ink);text-decoration:none;letter-spacing:.01em}
-.wordmark span{color:var(--ox)}
+header.mast{border-bottom:1px solid var(--rule);background:linear-gradient(180deg,color-mix(in srgb,var(--panel) 96%,var(--ox) 4%),var(--panel));box-shadow:0 6px 24px -14px rgba(0,0,0,.45)}
+.mast-in{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+.wordmark{display:inline-flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);padding:2px 0;transition:transform .2s ease}
+.wordmark:hover{transform:translateY(-1px)}
+.wm-sigil{width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid color-mix(in srgb,var(--ox) 65%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ox) 28%,transparent),inset 0 0 6px rgba(0,0,0,.5);flex:none;background:#130d1d;transition:box-shadow .25s ease,border-color .25s ease}
+.wordmark:hover .wm-sigil{border-color:var(--ox);box-shadow:0 0 20px color-mix(in srgb,var(--ox) 50%,transparent),0 0 8px color-mix(in srgb,var(--bad) 35%,transparent)}
+.wm-lockup{display:flex;flex-direction:column;line-height:1;gap:2px}
+.wm-kicker{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-size:.66rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.wm-kicker::after{content:"";flex:1;min-width:14px;height:1px;background:linear-gradient(90deg,color-mix(in srgb,var(--ox) 70%,transparent),transparent)}
+.wm-of{font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;text-transform:lowercase;letter-spacing:.04em;font-size:.9rem;color:var(--ox);font-weight:600}
+.wm-title{font-family:"Cinzel Decorative","Cinzel","Cormorant Garamond",Georgia,serif;font-size:1.32rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.08;filter:drop-shadow(0 1px 8px color-mix(in srgb,var(--ox) 20%,transparent))}
 nav.main{display:flex;flex-wrap:wrap;gap:4px 16px;flex:1}
 nav.main a{color:var(--ink);text-decoration:none;padding:8px 2px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
 nav.main a[aria-current=page]{border-bottom-color:var(--ox)}
@@ -39,7 +46,8 @@ main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
 .banner{border:1px solid var(--rule);border-left:4px solid var(--warn);background:var(--panel);padding:12px 16px;margin:0 0 20px}
 .banner.bad{border-left-color:var(--bad)}.banner.ok{border-left-color:var(--ok)}
 .lede{font-size:1.15rem;color:var(--muted);max-width:60ch}
-.specimen{font-variant-numeric:oldstyle-nums;color:var(--ox);font-size:.9rem;letter-spacing:.02em}
+.specimen{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-variant-numeric:oldstyle-nums;color:var(--ox);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:.35rem;display:inline-flex;align-items:center;gap:8px}
+.specimen::before{content:"✦";font-size:.7rem;opacity:.85}
 
 /* buttons & inputs */
 button,.btn{font:inherit;min-height:44px;padding:8px 18px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:2px;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
@@ -220,17 +228,18 @@ body.focus .lexside{display:none}
 .demo p { margin: .5rem 0; }
 .crumbs { font-size: .9em; margin-bottom: 0; }
 
-/* pearlescent headings */
+/* pearlescent headings & engraved ceremonial page titles */
 :root{--pearl:linear-gradient(100deg,#3a2760 0%,#6b3f7a 22%,#7d5a12 44%,#2f5560 66%,#5a3a7a 84%,#3a2760 100%)}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-reading=light]){--pearl:linear-gradient(100deg,#f4ead8 0%,#d8c4f2 20%,#f2d9a2 40%,#c9e6e4 60%,#f0cfe0 80%,#f4ead8 100%)}}
-:root[data-theme=dark]:not([data-reading=light]),:root[data-reading=dark]{--pearl:linear-gradient(100deg,#f4ead8 0%,#d8c4f2 20%,#f2d9a2 40%,#c9e6e4 60%,#f0cfe0 80%,#f4ead8 100%)}
-h1,h2,h3,.wordmark{background:var(--pearl);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--ink);animation:aof-pearl 9s ease-in-out infinite alternate}
-.wordmark span{-webkit-text-fill-color:var(--ox)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-reading=light]){--pearl:linear-gradient(100deg,#f4ead8 0%,#d8c4f2 20%,#f2d9a2 40%,#e6b4b8 58%,#c9e6e4 76%,#f4ead8 100%)}}
+:root[data-theme=dark]:not([data-reading=light]),:root[data-reading=dark]{--pearl:linear-gradient(100deg,#f4ead8 0%,#d8c4f2 20%,#f2d9a2 40%,#e6b4b8 58%,#c9e6e4 76%,#f4ead8 100%)}
+h1,h2,h3,.wm-title{background:var(--pearl);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:var(--ink);animation:aof-pearl 9s ease-in-out infinite alternate}
+main h1{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-weight:700;letter-spacing:.035em;line-height:1.12;padding-bottom:.28em;position:relative;filter:drop-shadow(0 2px 14px color-mix(in srgb,var(--ox) 14%,transparent))}
+main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-top:.32em;background:linear-gradient(90deg,var(--ox) 0%,color-mix(in srgb,var(--bad) 55%,var(--ox)) 45%,transparent 100%);opacity:.85}
 .card h3 a:hover{-webkit-text-fill-color:var(--ox)}
 @keyframes aof-pearl{from{background-position:0% 50%}to{background-position:100% 50%}}
-@media (prefers-reduced-motion:reduce){h1,h2,h3,.wordmark{animation:none}}
-@media (forced-colors:active),print{h1,h2,h3,.wordmark{background:none;-webkit-text-fill-color:currentColor;animation:none}}
-@media print{h1,h2,h3,.wordmark{color:#000}}
+@media (prefers-reduced-motion:reduce){h1,h2,h3,.wm-title{animation:none}}
+@media (forced-colors:active),print{h1,h2,h3,.wm-title{background:none;-webkit-text-fill-color:currentColor;animation:none}main h1::after{display:none}}
+@media print{h1,h2,h3,.wm-title{color:#000}}
 
 /* v2.0 Curated Studio Reading Themes */
 :root[data-reading=clinical]{--bg:#f2f6f7;--panel:#ffffff;--ink:#132026;--muted:#4c616b;--rule:#c8d6dc;--ox:#0f5266;--ox-ink:#ffffff;--ok:#246342;--warn:#9a5810;--bad:#992420;--focus:#0f5266;color-scheme:light;--pearl:linear-gradient(100deg,#0f4c5c 0%,#2b6777 50%,#132026 100%)}
