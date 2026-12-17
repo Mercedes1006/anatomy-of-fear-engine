@@ -157,6 +157,58 @@
   M.sceneText = (s, format) => (format === 'md' ? '## ' + s.title + '\n\n' : s.title + '\n\n') + (s.text || '').trim() + '\n';
   M.filename = (title, ext) => (String(title || 'untitled').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'untitled') + '.' + ext;
 
+  // Phase 4: Shunn-style Standard Manuscript Submission Format (.rtf — opens cleanly in Word, Pages, Docs, Scrivener)
+  function rtfEsc(s) {
+    return String(s || '').replace(/\\/g, '\\\\').replace(/\{/g, '\\{').replace(/\}/g, '\\}')
+      .replace(/[\u0080-\uffff]/g, (ch) => '\\u' + ch.charCodeAt(0) + '?');
+  }
+  M.toSubmissionRtf = function (repo, pid, opts) {
+    opts = opts || {};
+    const p = repo.get('projects', pid) || { title: 'Untitled' };
+    const cnt = M.counts(repo, pid);
+    const approx = Math.max(100, Math.round(cnt.words / 100) * 100);
+    const author = String(opts.author || 'Author Name').trim();
+    const shortTitle = String(p.title || 'UNTITLED').toUpperCase().slice(0, 32);
+    const out = [
+      '{\\rtf1\\ansi\\deff0{\\fonttbl{\\f0\\fmodern\\fcharset0 Courier New;}{\\f1\\froman\\fcharset0 Times New Roman;}}',
+      '\\margl1440\\margr1440\\margt1440\\margb1440\\f0\\fs24\\sl480\\slmult1',
+      '{\\header \\pard\\qr\\f0\\fs24 ' + rtfEsc(author.split(/\s+/).slice(-1)[0] || 'Author') + ' / ' + rtfEsc(shortTitle) + ' / {\\field{\\*\\fldinst PAGE}}\\par}',
+      '\\pard\\ql ' + rtfEsc(author) + '\\line ' + rtfEsc(opts.contact || 'Email / Contact') + '\\par',
+      '\\pard\\qr Approx. ' + approx.toLocaleString() + ' words\\par\\par\\par\\par\\par',
+      '\\pard\\qc\\b ' + rtfEsc(p.title.toUpperCase()) + '\\b0\\line by ' + rtfEsc(author) + '\\par\\page'
+    ];
+    M.chapters(repo, pid).forEach((c, ci) => {
+      if (ci > 0) out.push('\\page');
+      out.push('\\pard\\qc\\par\\par\\b ' + rtfEsc(c.title.toUpperCase()) + '\\b0\\par\\par');
+      M.scenes(repo, pid, c.id).forEach((s, si) => {
+        if (si > 0) out.push('\\pard\\qc #\\par');
+        const paras = String(s.text || '').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean);
+        if (!paras.length) out.push('\\pard\\fi720 [Scene draft pending: ' + rtfEsc(s.title) + ']\\par');
+        paras.forEach((para) => {
+          out.push('\\pard\\fi720 ' + rtfEsc(para.replace(/\n/g, ' ')) + '\\par');
+        });
+      });
+    });
+    out.push('\\par\\pard\\qc ###\\par\\pard\\qc END\\par}');
+    return out.join('\n');
+  };
+
+  // Phase 4: Clean ePub/Reader-Ready XHTML Manuscript
+  function xmlEsc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  M.toCleanXhtml = function (repo, pid) {
+    const p = repo.get('projects', pid) || { title: 'Untitled' };
+    const body = M.chapters(repo, pid).map((c) => {
+      const scHtml = M.scenes(repo, pid, c.id).map((s, si) => {
+        const sep = si > 0 ? '    <p class="scene-break" aria-hidden="true">* * *</p>\n' : '';
+        const paras = String(s.text || '').split(/\n{2,}/).map((x) => x.trim()).filter(Boolean)
+          .map((para) => '    <p>' + xmlEsc(para).replace(/\n/g, '<br/>') + '</p>').join('\n');
+        return sep + '    <section class="scene" data-title="' + xmlEsc(s.title) + '">\n' + (paras || '      <p><em>[Draft pending]</em></p>') + '\n    </section>';
+      }).join('\n');
+      return '  <section class="chapter">\n    <h2>' + xmlEsc(c.title) + '</h2>\n' + scHtml + '\n  </section>';
+    }).join('\n');
+    return '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE html>\n<html xmlns="http://www.w3.org/1999/xhtml" lang="en">\n<head>\n  <meta charset="utf-8"/>\n  <title>' + xmlEsc(p.title) + '</title>\n  <style>body{font-family:Georgia,serif;max-width:38em;margin:2.5em auto;padding:0 1.2em;line-height:1.7;color:#1b1715}h1,h2{text-align:center;font-weight:600;letter-spacing:.05em}h2{margin-top:3em;page-break-before:always}p{text-indent:1.5em;margin:0 0 .4em}section.scene>p:first-of-type{text-indent:0}.scene-break{text-align:center;text-indent:0;margin:1.5em 0;letter-spacing:.35em}</style>\n</head>\n<body>\n  <h1>' + xmlEsc(p.title) + '</h1>\n' + (p.logline ? '  <p style="text-align:center;text-indent:0;font-style:italic;margin-bottom:2em">' + xmlEsc(p.logline) + '</p>\n' : '') + body + '\n</body>\n</html>\n';
+  };
+
   // ---------- fragments ----------
   F.STATUS = { candidate: 'Candidate', approved: 'Approved', rejected: 'Rejected' };
   F.ORIGIN = { author: 'Written by you', scaffold: 'Written with a scaffold', wildcard: 'From a wildcard', 'ai-import': 'Pasted back from your AI chat' };

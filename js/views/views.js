@@ -21,18 +21,13 @@
     return 'Specimen No. ' + String(i + 1).padStart(3, '0');
   }
 
-  // Bigger tools still to come: shown as plain text, never as buttons that do nothing.
-  const LATER = [
-    ['Offline Service Worker & Pro Submission Exports', 'full airplane-mode PWA cache, visual diff-before-restore backup preview, and standard manuscript exports (Version 3 · Phase 4)'],
-    ['Visual Scene Corkboard & Dual Timeline', 'drag-and-drop scene index cards with dread ribbons and Chronology vs. Reader Discovery timeline (Version 3 · Phase 5)']
-  ];
   const lexGo = (lib) => () => V.lexPreset && V.lexPreset({ library: lib });
 
-  // What each mode holds right now, and what is still to come. Kept honest per batch.
+  // What each mode holds right now.
   const MODE_NOW = {
     apprentice: 'Live in v3.0: Story Construction (107 questions + Turn-the-Knife probes), Pass 2 Guided Forge, Horror Anatomy, Narrative Microscope prose coaching, and Lessons.',
-    experimentalist: 'Live in v3.0: Prose Mutation Chamber (6 horror rewriting lenses + A/B word diff + lens chaining), What-If Branching Lab, Wildcards, and Epistemic Suspense & Dread Curve.',
-    author: 'Live in v3.0: Manuscript Studio (live Prose Telemetry strip, 1-click Microscope X-Ray & Mutation Chamber handoff, safe revisions, focus mode), Story Bible with Canon Lock, 6-Rule Audit, and Obsidian/Pitch Dossiers.',
+    experimentalist: 'Live in v3.0: Prose Mutation Chamber (6 horror rewriting lenses + A/B word diff + lens chaining), Visual Corkboard & Dual Timeline, What-If Branching Lab, Wildcards, and Epistemic Suspense & Dread Curve.',
+    author: 'Live in v3.0: Manuscript Focus Sanctuary (Sprint Timer, Soundscape Mixer, live Prose Telemetry, Standard RTF & ePub XHTML exports), Story Bible with Canon Lock, 6-Rule Audit, and Obsidian/Pitch Dossiers.',
     collaborator: 'Live in v3.0: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge with Spoiler-Safe Scene & Mutation Packs, or Browser-Only BYOK / Local Ollama), plus 16 kinds of Fragments.'
   };
 
@@ -43,18 +38,19 @@
     UI.put(main, 
       h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v3.0'),
       h('h1', null, 'What would you like to work on?'),
-      h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type.'),
+      h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type—even offline.'),
       h('div', { class: 'intents' },
         h('a', { class: 'intent', href: '#new' }, h('strong', null, 'Start a new story'), h('span', null, 'Name it, sketch the premise and choose its genres.')),
         usable
           ? h('a', { class: 'intent', href: '#project-' + usable.id }, h('strong', null, 'Continue: ' + usable.title), h('span', null, 'Last changed ' + AOF.formatDate(usable.updatedAt)))
           : h('a', { class: 'intent', href: '#projects' }, h('strong', null, 'Continue my manuscript'), h('span', null, projects().length ? 'Open one of your projects.' : 'No projects yet. Start one first.')),
+        usable ? h('a', { class: 'intent', href: '#corkboard-' + usable.id }, h('strong', null, 'Visual Corkboard & Timeline'), h('span', null, 'Drag-and-drop scene cards with dread ribbons and Chronology vs. Reader Discovery.')) : null,
         usable ? h('a', { class: 'intent', href: '#microscope-' + usable.id }, h('strong', null, 'Inspect prose under Microscope'), h('span', null, 'Rhythm heartbeat SVG, 5-sense radar, filter-word X-Ray, and Canon leak scanner.')) : null,
         usable ? h('a', { class: 'intent', href: '#mutate-' + usable.id }, h('strong', null, 'Mutate prose in Chamber'), h('span', null, '6 horror rewriting lenses, word-level diff, lens chaining, and safe revisions.')) : null,
         h('a', { class: 'intent', href: usable ? '#build-' + usable.id : '#new' }, h('strong', null, 'Help me develop an idea'), h('span', null, usable ? 'Answer guided questions for “' + usable.title + '”.' : 'Start a story, then answer guided questions about it.')),
         usable ? h('a', { class: 'intent', href: '#forge-' + usable.id }, h('strong', null, 'Enter Guided Forge (Pass 2)'), h('span', null, '6 horror interrogation drills, Cast Auto-Seeder, and Readiness Score for “' + usable.title + '”.')) : null,
         usable ? h('a', { class: 'intent', href: '#suspense-' + usable.id }, h('strong', null, 'Map Dread & Suspense'), h('span', null, 'Epistemic Gaslight Matrix, 7-Beat Dread Curve, and 1-click scene generation.')) : null,
-        usable ? h('a', { class: 'intent', href: '#write-' + usable.id }, h('strong', null, 'Write in my manuscript'), h('span', null, 'Chapters and scenes of “' + usable.title + '”.')) : null,
+        usable ? h('a', { class: 'intent', href: '#write-' + usable.id }, h('strong', null, 'Write in my manuscript'), h('span', null, 'Focus Sanctuary, Sprint Timer, Soundscape Mixer, and RTF/XHTML exports.')) : null,
         h('a', { class: 'intent', href: usable ? '#frag-' + usable.id : '#new', onclick: () => usable && V.fragPreset && V.fragPreset(usable.id, 'opening-line') }, h('strong', null, 'Generate an opening'), h('span', null, usable ? 'Opening lines and paragraphs, with as much help as you want.' : 'Start a story, then work on its opening.')),
         h('a', { class: 'intent', href: usable ? '#frag-' + usable.id : '#new', onclick: () => usable && V.fragPreset && V.fragPreset(usable.id, 'ending-paragraph') }, h('strong', null, 'Develop an ending'), h('span', null, usable ? 'Ending paragraphs and final sentences.' : 'Start a story, then work on its ending.')),
         h('a', { class: 'intent', href: '#sample' }, h('strong', null, 'Try the sample story'), h('span', null, 'A guided walkthrough: religious body horror in an isolated community, with the big decisions left to you.')),
@@ -63,11 +59,8 @@
         h('a', { class: 'intent', href: usable ? '#wild-' + usable.id : '#new' }, h('strong', null, 'Surprise me'), h('span', null, usable ? 'Draw a wildcard for “' + usable.title + '”.' : 'Start a story, then draw wildcards for it.')),
         h('a', { class: 'intent', href: '#lexicon', onclick: lexGo('atmos') }, h('strong', null, 'Describe a setting'), h('span', null, 'Words for places, light, air and decay, plus the lesson on atmosphere.')),
         h('a', { class: 'intent', href: '#lexicon', onclick: lexGo('fear') }, h('strong', null, 'Explore an emotion'), h('span', null, 'The Lexicon of Fear: shades of dread, how they show, and how strong each is.')),
-        h('a', { class: 'intent', href: usable ? '#dossier-' + usable.id : '#backup' }, h('strong', null, 'Export & Back Up'), h('span', null, usable ? 'Obsidian Markdown, Pitch PDF, Spoiler-Safe AI Pack, and SHA-256 backups.' : 'Save a file you can restore on your iPad or another computer.'))
-      ),
-      h('h2', null, 'Bigger tools still to come'),
-      h('p', { class: 'hint' }, 'These are planned for future versions. They are listed so you can see where the laboratory is going; none of them is a button yet.'),
-      h('ul', { class: 'later' }, LATER.map(([a, b]) => h('li', null, h('b', null, a), ': ', b)))
+        h('a', { class: 'intent', href: usable ? '#dossier-' + usable.id : '#backup' }, h('strong', null, 'Export & Back Up'), h('span', null, usable ? 'Obsidian Markdown, Standard RTF, ePub XHTML, Pitch PDF, and SHA-256 backups.' : 'Save a file you can restore on your iPad or another computer.'))
+      )
     );
   };
 
@@ -314,7 +307,8 @@
         h('tr', null, h('th', null, 'Loaded from storage'), h('td', null, a.repo.isConfirmed() ? 'Yes, confirmed' : 'Not confirmed yet; the list may be incomplete')),
         h('tr', null, h('th', null, 'Projects'), h('td', null, c.projects.live + ' active, ' + c.projects.trashed + ' in the recycle bin')),
         h('tr', null, h('th', null, 'Last full backup'), h('td', null, a.appstate.lastBackupAt ? AOF.formatDate(a.appstate.lastBackupAt) : 'Never')),
-        h('tr', null, h('th', null, 'App version'), h('td', null, AOF.VERSION + ' (data schema ' + AOF.SCHEMA_VERSION + ')'))
+        h('tr', null, h('th', null, 'App version'), h('td', null, AOF.VERSION + ' (data schema ' + AOF.SCHEMA_VERSION + ')')),
+        h('tr', null, h('th', null, 'Offline app cache (PWA)'), h('td', null, a.offlineReady ? 'Active — cached for offline / airplane-mode use' : (navigator && 'serviceWorker' in navigator ? 'Available on HTTPS (GitHub Pages)' : 'Not supported in this browser')))
       )),
       h('p', null, explain),
       h('p', null, 'Storage never copies itself between the Claude account and a browser. The only way to move work between them is a backup file.'),
@@ -388,14 +382,31 @@
       const res = AOF.readBackup(text);
       if (!res.ok) { out.append(h('div', { class: 'banner bad' }, res.error)); return; }
       const pv = res.preview;
-      out.append(h('div', { class: 'banner ok' },
-        h('p', null, 'This backup is complete and intact. It was made ' + AOF.formatDate(res.backup.exportedAt) + '.'),
-        h('p', null, 'Projects in it: ' + (pv.projects.length ? pv.projects.map((p) => p.title).join(', ') : 'none')),
+      const diffs = AOF.diffBackup ? AOF.diffBackup(a.repo, res.backup) : [];
+      const badgeFor = (st) => st === 'local-newer' ? ['b-unresolved', 'LOCAL IS NEWER ⚠']
+        : st === 'backup-newer' ? ['b-canon', 'BACKUP IS NEWER']
+        : st === 'same' ? ['', 'IDENTICAL']
+        : ['b-canon', 'NEW PROJECT'];
+      const diffTable = diffs.length ? h('table', { class: 'ledger', style: 'margin:10px 0' },
+        h('thead', null, h('tr', null, h('th', null, 'Project'), h('th', null, 'Status'), h('th', null, 'In Backup File'), h('th', null, 'Currently Here'))),
+        h('tbody', null, diffs.map((d) => {
+          const [cls, lbl] = badgeFor(d.status);
+          return h('tr', null,
+            h('td', null, h('strong', null, d.title)),
+            h('td', null, h('span', { class: 'badge ' + cls }, lbl)),
+            h('td', { class: 'hint' }, d.backup.facts + ' facts · ' + d.backup.scenes + ' scenes · ' + d.backup.words.toLocaleString() + 'w'),
+            h('td', { class: 'hint' }, d.local ? (d.local.facts + ' facts · ' + d.local.scenes + ' scenes · ' + d.local.words.toLocaleString() + 'w') : 'Not yet on this device'));
+        }))) : null;
+      const hasLocalNewer = diffs.some((d) => d.status === 'local-newer');
+      out.append(h('div', { class: 'banner ' + (hasLocalNewer ? '' : 'ok') },
+        h('p', null, 'This backup is complete and intact (SHA-256 / integrity verified). Exported ' + AOF.formatDate(res.backup.exportedAt) + '.'),
+        hasLocalNewer ? h('p', { style: 'color:var(--warn);font-weight:600' }, 'Heads up: at least one project on this device is newer than the backup file. Consider “Add as copies” to keep both.') : null,
+        diffTable,
         res.warnings.length ? h('p', { class: 'hint' }, res.warnings.join(' ')) : null,
         h('div', { class: 'row' },
           h('button', { type: 'button', class: 'primary', onclick: () => apply(res.backup, 'copy') }, 'Add as copies'),
           h('button', { type: 'button', onclick: () => apply(res.backup, 'replace') }, 'Replace matching projects')),
-        h('p', { class: 'hint' }, 'Add as copies never changes anything you have now. Replace brings back each project exactly as it was in the file; your current version of it goes to the recycle bin first.')));
+        h('p', { class: 'hint' }, 'Add as copies never changes anything you have now. Replace brings back each project exactly as it was in the file; your current version goes to the recycle bin first.')));
     }
     async function apply(backup, mode) {
       try {

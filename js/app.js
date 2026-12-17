@@ -36,7 +36,8 @@
         catch (e) { if (e && e.code === 'declined') { UI.toast('Cancelled. Nothing was saved.'); return false; } }
       }
       try {
-        const blob = new Blob([data], { type: filename.endsWith('.json') ? 'application/json' : 'text/plain;charset=utf-8' });
+        const mime = filename.endsWith('.json') ? 'application/json' : filename.endsWith('.rtf') ? 'application/rtf' : filename.endsWith('.xhtml') ? 'application/xhtml+xml;charset=utf-8' : 'text/plain;charset=utf-8';
+        const blob = new Blob([data], { type: mime });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = filename;
         document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
@@ -113,10 +114,10 @@
 
   // ---------- router ----------
   const TITLES = { home: 'Home', projects: 'Projects', new: 'New project', preferences: 'Preferences', storage: 'Storage', recycle: 'Recycle bin', backup: 'Backups', lexicon: 'Lexicon', lessons: 'Lessons', sample: 'Sample story' };
-  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'suspense', 'wild', 'write', 'microscope', 'mutate', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
+  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'suspense', 'corkboard', 'wild', 'write', 'microscope', 'mutate', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
   function parse() {
     const raw = (location.hash || '').replace(/^#/, '');
-    const m = raw.match(/^(project|build|forge|anatomy|suspense|wild|write|microscope|mutate|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
+    const m = raw.match(/^(project|build|forge|anatomy|suspense|corkboard|wild|write|microscope|mutate|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
     if (m) return { name: m[1], param: m[2] };
     const w = raw.match(/^word-(.+)$/);
     if (w) return { name: 'word', param: w[1] };
@@ -160,6 +161,26 @@
     });
   }
 
+  // ---------- offline PWA service worker ----------
+  function registerOfflineSW() {
+    try {
+      if (!root.navigator || !('serviceWorker' in root.navigator)) return;
+      if (root.location.protocol !== 'https:' && root.location.hostname !== 'localhost') return;
+      root.navigator.serviceWorker.register('./sw.js').then((reg) => {
+        app.offlineReady = true;
+        reg.addEventListener('updatefound', () => {
+          const nw = reg.installing;
+          if (!nw) return;
+          nw.addEventListener('statechange', () => {
+            if (nw.state === 'installed' && root.navigator.serviceWorker.controller) {
+              UI.toast('New engine update cached for offline use.', { label: 'Reload', run: () => root.location.reload() });
+            }
+          });
+        });
+      }).catch(() => {});
+    } catch (e) { /* optional */ }
+  }
+
   // ---------- boot ----------
   async function boot() {
     const main = document.getElementById('main');
@@ -177,6 +198,7 @@
     wireSaveState();
     root.addEventListener('hashchange', route);
     route();
+    registerOfflineSW();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

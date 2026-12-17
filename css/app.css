@@ -295,3 +295,17 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 .sprint-time{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-size:1.25rem;letter-spacing:.08em;color:var(--ox)}
 .canon-pin{border:1px solid var(--rule);background:var(--panel);margin:0 0 10px}
 @media (max-width:600px){.amb-drawer{right:4vw;bottom:12px}}
+
+/* v3.0 Phase 5: Visual Scene Corkboard & Dual Timeline */
+.cork-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.cork-col{border:1px solid var(--rule);background:color-mix(in srgb,var(--panel) 80%,var(--bg));padding:12px;border-radius:3px;transition:border-color .15s,background .15s}
+.cork-col.drag-over,.cork-card.drag-over{border-color:var(--ox);box-shadow:0 0 0 2px color-mix(in srgb,var(--ox) 35%,transparent)}
+.cork-col-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid var(--rule)}
+.cork-cards{display:flex;flex-direction:column;gap:10px}
+.cork-card{border:1px solid var(--rule);background:var(--panel);padding:10px 12px;border-radius:2px;cursor:grab;transition:transform .15s,opacity .15s,border-color .15s}
+.cork-card:hover{border-color:var(--ox)}
+.cork-card.dragging{opacity:.48;transform:scale(.98);cursor:grabbing}
+.cork-ribbon{height:5px;border-radius:2px;margin:-10px -12px 8px -12px}
+.cork-note{min-height:3.2em;font-size:.88rem;padding:6px 8px;margin-top:6px}
+.tl-era{margin:0 0 18px;padding-left:14px;border-left:2px solid var(--rule)}
+.tl-node{border:1px solid var(--rule);border-left:4px solid var(--ox);background:var(--panel);padding:10px 12px;margin:0 0 8px}

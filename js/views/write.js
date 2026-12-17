@@ -260,6 +260,11 @@
       results);
   }
 
+  V.writeOpen = function (pid, sceneId) {
+    if (sceneId) sel[pid] = sceneId;
+    location.hash = '#write-' + pid;
+  };
+
   V.write = function (main, pid) {
     const ctx = UI.openProject(main, pid, 'write'); if (!ctx) return;
     const R = repo();
@@ -281,11 +286,17 @@
     }
     UI.put(main, h('div', { class: 'mslayout' }, outline(pid), scene ? editor(pid, scene) : h('p', null, 'Choose a scene.')));
     UI.put(main, findPanel(pid),
-      h('details', { class: 'noprint' }, h('summary', null, 'Save or print the manuscript'),
+      h('details', { class: 'noprint' }, h('summary', null, 'Save, export or print the manuscript'),
         h('p', { class: 'hint' }, 'Saves every chapter and scene in order. Scene notes are not included.'),
         h('div', { class: 'row wrap' },
-          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'txt'), M.assemble(R, pid, 'txt'), 'Manuscript') }, 'Save as plain text (.txt)'),
-          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'md'), M.assemble(R, pid, 'md'), 'Manuscript') }, 'Save as Markdown (.md)'),
+          h('button', { type: 'button', class: 'primary', onclick: async () => {
+            const auth = await ask('Standard Manuscript Submission (.rtf)', 'Author name for title page & running header', 'Author Name');
+            if (auth == null) return;
+            app().saveText(M.filename(p.title, 'rtf'), M.toSubmissionRtf(R, pid, { author: auth || 'Author Name' }), 'Standard Manuscript RTF');
+          } }, 'Standard Submission (.rtf)'),
+          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'xhtml'), M.toCleanXhtml(R, pid), 'Clean ePub XHTML') }, 'ePub-Ready (.xhtml)'),
+          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'txt'), M.assemble(R, pid, 'txt'), 'Manuscript') }, 'Plain text (.txt)'),
+          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'md'), M.assemble(R, pid, 'md'), 'Manuscript') }, 'Markdown (.md)'),
           h('button', { type: 'button', onclick: () => printManuscript(p, R, pid) }, 'Print the manuscript'))));
   };
 

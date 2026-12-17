@@ -291,6 +291,8 @@
       h('p', { class: 'lede' }, 'Export your forged horror bible as an Obsidian Vault (.md with [[wikilinks]]), a print-ready Pitch PDF, a scene-scoped Spoiler-Safe AI Co-Writing Pack, or a SHA-256 verified v2 JSON backup.'),
       h('div', { class: 'row wrap', style: 'margin-bottom:16px' },
         h('button', { type: 'button', class: 'primary', onclick: () => app().saveText(slug + '-obsidian-vault.md', F.obsidianMarkdown(r, pid, ctx.bid), 'Obsidian Vault') }, 'Download Obsidian Vault (.md)'),
+        AOF.M ? h('button', { type: 'button', onclick: () => app().saveText(slug + '-submission.rtf', AOF.M.toSubmissionRtf(r, pid, { author: 'Author Name' }), 'Standard Manuscript RTF') }, 'Standard Manuscript (.rtf)') : null,
+        AOF.M ? h('button', { type: 'button', onclick: () => app().saveText(slug + '-reader.xhtml', AOF.M.toCleanXhtml(r, pid), 'Clean ePub XHTML') }, 'ePub-Ready (.xhtml)') : null,
         h('button', { type: 'button', onclick: () => window.print() }, 'Print / Save Pitch PDF'),
         h('button', { type: 'button', onclick: () => app().exportBackup({ kind: 'project', projectId: pid, excludeSnapshots: true }) }, 'Export Lean SHA-256 Backup (No Snapshots)')),
       h('div', { class: 'qcard' },

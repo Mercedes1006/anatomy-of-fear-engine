@@ -80,6 +80,38 @@
     return { ok: true, backup: b, preview, warnings };
   };
 
+  // Phase 4: Compare backup projects against current browser storage before restoring.
+  AOF.diffBackup = function (repo, backup) {
+    const col = (backup && backup.collections) || {};
+    const bProjs = (col.projects || []).filter((p) => !p.deletedAt);
+    const TRACK = ['projects', 'facts', 'characters', 'relationships', 'answers', 'chapters', 'scenes', 'forges'];
+    const maxTime = (rows) => rows.reduce((m, r) => { const t = String(r.updatedAt || r.createdAt || ''); return t > m ? t : m; }, '');
+    const countInBackup = (c, pid) => (col[c] || []).filter((r) => !r.deletedAt && r.projectId === pid).length;
+    const wordsInBackup = (pid) => (col.scenes || []).filter((s) => !s.deletedAt && s.projectId === pid).reduce((n, s) => n + (s.wordCount || AOF.countWords(s.text)), 0);
+    const countLocal = (c, pid) => repo.list(c).filter((r) => r.projectId === pid).length;
+    const wordsLocal = (pid) => repo.list('scenes').filter((s) => s.projectId === pid).reduce((n, s) => n + (s.wordCount || AOF.countWords(s.text)), 0);
+
+    return bProjs.map((bp) => {
+      const local = repo.get('projects', bp.id);
+      const hasLocal = !!(local && !local.deletedAt);
+      const bAll = TRACK.flatMap((c) => (col[c] || []).filter((r) => !r.deletedAt && (c === 'projects' ? r.id === bp.id : r.projectId === bp.id)));
+      const bStats = { facts: countInBackup('facts', bp.id), chars: countInBackup('characters', bp.id), scenes: countInBackup('scenes', bp.id), words: wordsInBackup(bp.id), updatedAt: maxTime(bAll) || bp.updatedAt || backup.exportedAt };
+      let lStats = null;
+      if (hasLocal) {
+        const lAll = TRACK.flatMap((c) => repo.list(c).filter((r) => (c === 'projects' ? r.id === bp.id : r.projectId === bp.id)));
+        lStats = { facts: countLocal('facts', bp.id), chars: countLocal('characters', bp.id), scenes: countLocal('scenes', bp.id), words: wordsLocal(bp.id), updatedAt: maxTime(lAll) || local.updatedAt };
+      }
+      let status = 'new';
+      if (hasLocal) {
+        const bT = String(bStats.updatedAt || ''), lT = String(lStats.updatedAt || '');
+        if (bT === lT && bStats.facts === lStats.facts && bStats.chars === lStats.chars && bStats.words === lStats.words && bStats.scenes === lStats.scenes) status = 'same';
+        else if (lT > bT) status = 'local-newer';
+        else status = 'backup-newer';
+      }
+      return { id: bp.id, title: bp.title, status, backup: bStats, local: lStats };
+    });
+  };
+
   // Copies a project and everything that belongs to it under new ids.
   AOF.ID_PREFIX = { projects: 'prj', branches: 'brn', facts: 'fct', characters: 'chr', relationships: 'rel', snapshots: 'snp', answers: 'ans', wildcards: 'wld', chapters: 'chp', scenes: 'scn', revisions: 'rev', fragments: 'frg', forges: 'fge' };
   // Fields that point at other records inside the same project.

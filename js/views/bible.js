@@ -6,7 +6,7 @@
   const repo = () => app().repo;
 
   // ---------- project header with section tabs and the version switcher ----------
-  const TABS = [['project', 'Overview'], ['build', 'Story construction'], ['forge', 'Guided Forge'], ['anatomy', 'Horror Anatomy'], ['suspense', 'Suspense & Dread'], ['wild', 'Wildcards'], ['write', 'Manuscript'], ['microscope', 'Microscope'], ['mutate', 'Mutation Chamber'], ['frag', 'Fragments'], ['bible', 'Story bible'], ['cast', 'Characters'], ['bonds', 'Relationships'], ['versions', 'Versions & snapshots'], ['checks', 'Checks'], ['dossier', 'Dossier & Export']];
+  const TABS = [['project', 'Overview'], ['build', 'Story construction'], ['forge', 'Guided Forge'], ['anatomy', 'Horror Anatomy'], ['suspense', 'Suspense & Dread'], ['corkboard', 'Corkboard'], ['wild', 'Wildcards'], ['write', 'Manuscript'], ['microscope', 'Microscope'], ['mutate', 'Mutation Chamber'], ['frag', 'Fragments'], ['bible', 'Story bible'], ['cast', 'Characters'], ['bonds', 'Relationships'], ['versions', 'Versions & snapshots'], ['checks', 'Checks'], ['dossier', 'Dossier & Export']];
   UI.projectHeader = function (main, pid, current) {
     const p = repo().get('projects', pid);
     const bid = S.activeBranch(repo(), pid);
