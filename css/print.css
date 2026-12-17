@@ -1,0 +1,21 @@
+/* Print: white page, black text, no interface chrome. Her standing rules: about 13.5 pt body, about 0.45 in margins. */
+@media print{
+  @page{size:letter;margin:0.45in}
+  :root,:root[data-reading=dark],:root[data-theme=dark]{--bg:#fff;--panel:#fff;--ink:#000;--muted:#222;--rule:#999;--ox:#000;color-scheme:light}
+  html{font-size:13.5pt}
+  body{background:#fff;color:#000}
+  header.mast,nav,.toasts,.scrim,button,.btn,.noprint,.banner{display:none!important}
+  main{max-width:none;padding:0}
+  a{color:#000;text-decoration:none}
+  .card,.intent{break-inside:avoid;border-color:#999}
+  h1,h2,h3{break-after:avoid}
+}
+/* B5: printing the manuscript shows only the assembled manuscript */
+@media print{
+  body.printing-ms > *:not(.msprint){display:none!important}
+  body.printing-ms .msprint{display:block!important}
+  .msprint p{margin:0 0 .6em;text-indent:1.5em;line-height:1.45}
+  .msprint h2{break-before:page}
+  .msprint h2:first-of-type{break-before:auto}
+  .msprint article{break-inside:auto}
+}

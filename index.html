@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Anatomy of Fear Engine</title>
+<meta name="claude:search" content="The Anatomy of Fear Engine is a private laboratory for writing horror fiction. It keeps story projects with a premise, genres and notes, and a story bible of facts protected by Canon Lock, characters, relationships, parallel versions and snapshots, saved to your Claude account. It makes backup files you can restore on another device and keeps deleted projects in a recycle bin.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#140c16">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Anatomy of Fear">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+<a class="skip" href="#main" onclick="event.preventDefault();document.getElementById('main').focus()">Skip to content</a>
+<header class="mast">
+  <div class="mast-in">
+    <a class="wordmark" href="#home">The Anatomy <span>of</span> Fear Engine</a>
+    <nav class="main" aria-label="Main">
+      <a href="#home">Home</a>
+      <a href="#projects">Projects</a>
+      <a href="#lexicon">Lexicon</a>
+      <a href="#lessons">Lessons</a>
+      <a href="#backup">Backups</a>
+      <a href="#recycle">Recycle bin</a>
+      <a href="#storage">Storage</a>
+      <a href="#preferences">Preferences</a>
+    </nav>
+    <span class="savestate"><span id="storekind"></span> · <span id="savestate">Ready</span></span>
+  </div>
+</header>
+<main id="main" tabindex="-1">
+  <p class="loading">Opening your archive…</p>
+  <noscript><p>This page needs JavaScript to run.</p></noscript>
+</main>
+<script src="js/core.js"></script>
+<script src="js/storage/memory.js"></script>
+<script src="js/storage/indexeddb.js"></script>
+<script src="js/storage/claude-db.js"></script>
+<script src="js/storage/repo.js"></script>
+<script src="js/storage/backup.js"></script>
+<script src="js/domain/story.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views/views.js"></script>
+<script src="js/views/bible.js"></script>
+<script src="js/domain/questions.js"></script>
+<script src="js/data/q-core.js"></script>
+<script src="js/data/q-religious.js"></script>
+<script src="js/data/q-body.js"></script>
+<script src="js/data/q-historical.js"></script>
+<script src="js/data/q-domestic.js"></script>
+<script src="js/data/q-psych.js"></script>
+<script src="js/data/q-cosmic.js"></script>
+<script src="js/data/q-packs-v2.js"></script>
+<script src="js/domain/wildcards.js"></script>
+<script src="js/data/w-pools.js"></script>
+<script src="js/data/w-templates.js"></script>
+<script src="js/views/wild.js"></script>
+<script src="js/views/build.js"></script>
+<script src="js/domain/manuscript.js"></script>
+<script src="js/domain/prompts.js"></script>
+<script src="js/domain/forge.js"></script>
+<script src="js/views/forge.js"></script>
+<script src="js/data/scaffolds.js"></script>
+<script src="js/views/write.js"></script>
+<script src="js/views/frag.js"></script>
+<script src="js/domain/lexicon.js"></script>
+<script src="js/data/lex-fear-verbs.js"></script>
+<script src="js/data/lex-body-sacred.js"></script>
+<script src="js/data/lex-place.js"></script>
+<script src="js/data/lex-ii.js"></script>
+<script src="js/views/lexicon.js"></script>
+<script src="js/data/lessons.js"></script>
+<script src="js/data/sample.js"></script>
+<script src="js/views/lessons.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
