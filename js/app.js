@@ -12,7 +12,7 @@
     rerender() { route(); },
     applyPrefs(p) {
       const el = document.documentElement;
-      if (['light', 'dark', 'clinical', 'archival', 'sepia'].includes(p.reading)) el.dataset.reading = p.reading; else delete el.dataset.reading;
+      if (['light', 'dark', 'clinical', 'archival', 'sepia', 'candlelit', 'abattoir', 'nocturne'].includes(p.reading)) el.dataset.reading = p.reading; else delete el.dataset.reading;
       el.style.setProperty('--scale', String(Math.min(1.5, Math.max(0.9, Number(p.textScale) || 1))));
     },
     async savePrefs(p) {
@@ -114,10 +114,10 @@
 
   // ---------- router ----------
   const TITLES = { home: 'Home', projects: 'Projects', new: 'New project', preferences: 'Preferences', storage: 'Storage', recycle: 'Recycle bin', backup: 'Backups', lexicon: 'Lexicon', lessons: 'Lessons', sample: 'Sample story' };
-  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'suspense', 'corkboard', 'wild', 'write', 'microscope', 'mutate', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
+  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'craftlab', 'setting', 'suspense', 'corkboard', 'wild', 'write', 'microscope', 'mutate', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
   function parse() {
     const raw = (location.hash || '').replace(/^#/, '');
-    const m = raw.match(/^(project|build|forge|anatomy|suspense|corkboard|wild|write|microscope|mutate|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
+    const m = raw.match(/^(project|build|forge|anatomy|craftlab|setting|suspense|corkboard|wild|write|microscope|mutate|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
     if (m) return { name: m[1], param: m[2] };
     const w = raw.match(/^word-(.+)$/);
     if (w) return { name: 'word', param: w[1] };

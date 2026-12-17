@@ -25,10 +25,10 @@
 
   // What each mode holds right now.
   const MODE_NOW = {
-    apprentice: 'Live in v3.0: Story Construction (107 questions + Turn-the-Knife probes), Pass 2 Guided Forge, Horror Anatomy, Narrative Microscope prose coaching, and Lessons.',
-    experimentalist: 'Live in v3.0: Prose Mutation Chamber (6 horror rewriting lenses + A/B word diff + lens chaining), Visual Corkboard & Dual Timeline, What-If Branching Lab, Wildcards, and Epistemic Suspense & Dread Curve.',
-    author: 'Live in v3.0: Manuscript Focus Sanctuary (Sprint Timer, Soundscape Mixer, live Prose Telemetry, Standard RTF & ePub XHTML exports), Story Bible with Canon Lock, 6-Rule Audit, and Obsidian/Pitch Dossiers.',
-    collaborator: 'Live in v3.0: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge with Spoiler-Safe Scene & Mutation Packs, or Browser-Only BYOK / Local Ollama), plus 16 kinds of Fragments.'
+    apprentice: 'Live in v4.0: Story Construction (107 questions), Pass 2 Guided Forge, Craft Lab (Threat Autopsy + Motif Tracker + Dialogue Dissector), Narrative Microscope, and Lessons.',
+    experimentalist: 'Live in v4.0: Prose Mutation Chamber (6 lenses + word diff), Visual Setting & Trap Map, Corkboard & Dual Timeline, What-If Branching Lab, Wildcards, and Epistemic Dread Curve.',
+    author: 'Live in v4.0: Manuscript Focus Sanctuary (Unforgiving No-Backspace Sprint Mode, Scene-Linked Soundscapes, live Prose Telemetry, RTF/XHTML exports), Story Bible with Canon Lock, and Dossiers.',
+    collaborator: 'Live in v4.0: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge with Spoiler-Safe Scene, Threat & Mutation Packs, or Browser-Only BYOK / Local Ollama), plus 16 kinds of Fragments.'
   };
 
   // ---------- home ----------
@@ -36,7 +36,7 @@
     const last = app().appstate.lastProjectId && app().repo.get('projects', app().appstate.lastProjectId);
     const usable = last && !last.deletedAt ? last : null;
     UI.put(main, 
-      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v3.0'),
+      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v4.0'),
       h('h1', null, 'What would you like to work on?'),
       h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type—even offline.'),
       h('div', { class: 'intents' },
@@ -44,6 +44,8 @@
         usable
           ? h('a', { class: 'intent', href: '#project-' + usable.id }, h('strong', null, 'Continue: ' + usable.title), h('span', null, 'Last changed ' + AOF.formatDate(usable.updatedAt)))
           : h('a', { class: 'intent', href: '#projects' }, h('strong', null, 'Continue my manuscript'), h('span', null, projects().length ? 'Open one of your projects.' : 'No projects yet. Start one first.')),
+        usable ? h('a', { class: 'intent', href: '#craftlab-' + usable.id }, h('strong', null, 'Open Craft Lab'), h('span', null, 'Threat Autopsy & Over-Exposure Meter, Motif Echo Map, and Dialogue Dissector.')) : null,
+        usable ? h('a', { class: 'intent', href: '#setting-' + usable.id }, h('strong', null, 'Sketch Setting & Trap Map'), h('span', null, 'Interactive SVG floorplan, locked chokepoints, and Light & Isolation Decay Curve.')) : null,
         usable ? h('a', { class: 'intent', href: '#corkboard-' + usable.id }, h('strong', null, 'Visual Corkboard & Timeline'), h('span', null, 'Drag-and-drop scene cards with dread ribbons and Chronology vs. Reader Discovery.')) : null,
         usable ? h('a', { class: 'intent', href: '#microscope-' + usable.id }, h('strong', null, 'Inspect prose under Microscope'), h('span', null, 'Rhythm heartbeat SVG, 5-sense radar, filter-word X-Ray, and Canon leak scanner.')) : null,
         usable ? h('a', { class: 'intent', href: '#mutate-' + usable.id }, h('strong', null, 'Mutate prose in Chamber'), h('span', null, '6 horror rewriting lenses, word-level diff, lens chaining, and safe revisions.')) : null,
@@ -219,7 +221,7 @@
   V.preferences = function (main) {
     const pr = app().prefs;
     const radios = h('div', { class: 'chips', role: 'radiogroup', 'aria-label': 'Reading mode' },
-      [['auto', 'Match system'], ['light', 'Midnight Reliquary (Light)'], ['dark', 'Midnight Reliquary (Dark)'], ['clinical', 'Clinical Fluorescent'], ['archival', 'Archival Dossier'], ['sepia', 'Sepia Parchment']].map(([v, l]) =>
+      [['auto', 'Match system'], ['light', 'Midnight Reliquary (Light)'], ['dark', 'Midnight Reliquary (Dark)'], ['clinical', 'Clinical Fluorescent'], ['archival', 'Archival Dossier'], ['sepia', 'Sepia Parchment'], ['candlelit', 'Candlelit Vellum'], ['abattoir', 'Abattoir Tile'], ['nocturne', 'Nocturne Ink']].map(([v, l]) =>
         h('label', { class: 'chip' }, h('input', { type: 'radio', name: 'reading', value: v, checked: pr.reading === v }), l)));
     const size = h('input', { type: 'range', min: 90, max: 150, step: 10, value: Math.round(pr.textScale * 100), id: 'pf-size', style: 'width:100%;max-width:360px' });
     const sizeLabel = h('span', { class: 'hint' }, Math.round(pr.textScale * 100) + '%');

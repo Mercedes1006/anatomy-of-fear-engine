@@ -12,7 +12,8 @@
   function svgEl(tag, attrs, kids) {
     const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
     if (attrs) Object.keys(attrs).forEach((k) => { if (attrs[k] != null) el.setAttribute(k, String(attrs[k])); });
-    (kids || []).forEach((c) => { if (c != null) el.append(typeof c === 'string' ? document.createTextNode(c) : c); });
+    const list = Array.isArray(kids) ? kids : (kids != null ? [kids] : []);
+    list.forEach((c) => { if (c != null) el.append(typeof c === 'string' ? document.createTextNode(c) : c); });
     return el;
   }
 

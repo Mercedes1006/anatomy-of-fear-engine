@@ -624,6 +624,16 @@
         saveCfg();
         syncAmbience();
       },
+      // Phase 3 (v4.0): Smoothly crossfade active Ambience when switching to a scene with a pinned soundscape.
+      crossfadePreset(name) {
+        if (!name || !PRESETS[name]) return false;
+        if (!ambiencePlaying) return false; // Never startle the user if Ambience is currently off
+        cfg.levels = Object.assign(defaultLevels(), PRESETS[name].levels);
+        if (name === 'silence') ambiencePlaying = false;
+        saveCfg();
+        syncAmbience();
+        return true;
+      },
       start() { ambiencePlaying = true; saveCfg(); syncAmbience(); },
       stop() { ambiencePlaying = false; syncAmbience(); }
     }

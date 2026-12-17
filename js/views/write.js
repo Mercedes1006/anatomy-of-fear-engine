@@ -94,16 +94,45 @@
       const on = document.body.classList.toggle('focus'); focusBtn.setAttribute('aria-pressed', String(on)); focusBtn.textContent = on ? 'Leave focus mode' : 'Focus mode'; ta.focus();
     } }, document.body.classList.contains('focus') ? 'Leave focus mode' : 'Focus mode');
 
-    // Phase 3: Mechanical typewriter / quill keystroke foley (optional toggle)
+    // Phase 3 (v3 + v4): Unforgiving No-Backspace Sprint Mode + Mechanical Typewriter Foley
+    let sprintSecs = 15 * 60, sprintTotal = 15 * 60, sprintTimer = null, sprintStartWords = AOF.countWords(ta.value), blockedEdits = 0;
+    const unforgivingCb = h('input', { type: 'checkbox' });
+    const blockedHint = h('span', { class: 'hint' }, '');
     ta.addEventListener('keydown', (e) => {
+      if (sprintTimer && unforgivingCb.checked && (e.key === 'Backspace' || e.key === 'Delete')) {
+        e.preventDefault();
+        blockedEdits++;
+        blockedHint.textContent = 'Inner critic blocked: ' + blockedEdits + '×';
+        ta.classList.add('unforgiving-pulse');
+        setTimeout(() => ta.classList.remove('unforgiving-pulse'), 220);
+        if (AOF.Sound) AOF.Sound.clasp();
+        return;
+      }
       if (!AOF.Sound || !AOF.Sound.isTypewriter()) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === 'Enter') AOF.Sound.typeKey(true);
       else if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Tab') AOF.Sound.typeKey(false);
     });
 
-    // Phase 3: Horror Writing Sprint HUD (stays alive in Focus Mode)
-    let sprintSecs = 15 * 60, sprintTotal = 15 * 60, sprintTimer = null, sprintStartWords = AOF.countWords(ta.value);
+    // Phase 3 (v4.0): Auto-crossfade Soundscape if this scene has a pinned preset and Ambience is playing
+    if (scene.ambiencePreset && AOF.Sound && AOF.Sound.Ambience && AOF.Sound.Ambience.crossfadePreset(scene.ambiencePreset)) {
+      const pMeta = AOF.Sound.PRESETS[scene.ambiencePreset];
+      if (pMeta) UI.toast('Crossfaded soundscape → ' + pMeta.label);
+    }
+    const ambPinSel = h('select', { 'aria-label': 'Scene linked soundscape preset', style: 'width:auto;min-width:170px;padding:4px 8px;font-size:.85rem' },
+      [['', 'Soundscape: No change'], ['clinical', 'Pin: Clinical Ward'], ['reliquary', 'Pin: Midnight Reliquary'], ['archive', 'Pin: Empty Archive'], ['silence', 'Pin: Silence']].map(([k, l]) =>
+        h('option', { value: k, selected: (scene.ambiencePreset || '') === k }, l)));
+    ambPinSel.addEventListener('change', async () => {
+      try {
+        await M.setField(R, 'scenes', scene.id, 'ambiencePreset', ambPinSel.value);
+        if (ambPinSel.value && AOF.Sound && AOF.Sound.Ambience && AOF.Sound.Ambience.isPlaying()) {
+          AOF.Sound.Ambience.crossfadePreset(ambPinSel.value);
+        }
+        UI.toast(ambPinSel.value ? 'Pinned soundscape to this scene.' : 'Cleared scene soundscape pin.');
+      } catch (er) { UI.toast(er.message); }
+    });
+
+    // Horror Writing Sprint HUD (stays alive in Focus Mode)
     const sprintDisp = h('strong', { class: 'sprint-time' }, '15:00');
     const sprintDelta = h('span', { class: 'hint' }, '+0 words this sprint');
     const sprintBarFill = h('span', { style: 'width:0%' });
@@ -116,20 +145,26 @@
     ta.addEventListener('input', updateSprintWords);
     function stopSprintTimer() {
       if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+      ta.classList.remove('unforgiving-active');
       sprintGoBtn.textContent = sprintSecs < sprintTotal && sprintSecs > 0 ? 'Resume' : 'Start Sprint';
     }
     function setSprintMins(m) {
       stopSprintTimer();
       sprintTotal = m * 60; sprintSecs = sprintTotal;
       sprintStartWords = AOF.countWords(ta.value);
+      blockedEdits = 0; blockedHint.textContent = '';
       sprintDisp.textContent = fmtClock(sprintSecs);
       sprintBarFill.style.width = '0%';
       updateSprintWords();
     }
+    unforgivingCb.addEventListener('change', () => {
+      ta.classList.toggle('unforgiving-active', !!(sprintTimer && unforgivingCb.checked));
+    });
     sprintGoBtn.addEventListener('click', () => {
       if (sprintTimer) { stopSprintTimer(); return; }
-      if (sprintSecs <= 0) { sprintSecs = sprintTotal; sprintStartWords = AOF.countWords(ta.value); }
+      if (sprintSecs <= 0) { sprintSecs = sprintTotal; sprintStartWords = AOF.countWords(ta.value); blockedEdits = 0; blockedHint.textContent = ''; }
       sprintGoBtn.textContent = 'Pause';
+      ta.classList.toggle('unforgiving-active', !!unforgivingCb.checked);
       sprintTimer = setInterval(() => {
         sprintSecs--;
         sprintDisp.textContent = fmtClock(Math.max(0, sprintSecs));
@@ -139,7 +174,7 @@
           stopSprintTimer();
           if (AOF.Sound) AOF.Sound.bell(true);
           const gained = Math.max(0, AOF.countWords(ta.value) - sprintStartWords);
-          UI.toast('Writing sprint complete! +' + gained + ' words drafted in this session.');
+          UI.toast('Writing sprint complete! +' + gained + ' words drafted' + (blockedEdits ? ' (' + blockedEdits + ' backspace impulses conquered!)' : '.'));
         }
       }, 1000);
     });
@@ -152,9 +187,14 @@
           sprintDisp,
           sprintDelta),
         h('div', { class: 'row wrap' },
-          [15, 25, 45].map((m) => h('button', { type: 'button', style: 'min-height:34px;padding:3px 9px;font-size:.85rem', onclick: () => setSprintMins(m) }, m + 'm')),
+          [10, 15, 25, 45].map((m) => h('button', { type: 'button', style: 'min-height:34px;padding:3px 9px;font-size:.85rem', onclick: () => setSprintMins(m) }, m + 'm')),
           sprintGoBtn,
           h('button', { type: 'button', style: 'min-height:34px;padding:3px 10px;font-size:.85rem', onclick: () => AOF.Sound && AOF.Sound.toggleDrawer() }, '🎧 Soundscape'))),
+      h('div', { class: 'row wrap', style: 'justify-content:space-between;margin-top:8px' },
+        h('div', { class: 'row wrap' },
+          h('label', { class: 'check', style: 'margin:0;font-size:.88rem' }, unforgivingCb, 'Unforgiving Mode (lock Backspace during sprint)'),
+          blockedHint),
+        ambPinSel),
       h('div', { class: 'rbar', style: 'margin-top:8px' }, sprintBarFill));
 
     // Phase 3: Pinned Scene Canon & Dread Margin Strip (stays accessible inside Focus Mode)

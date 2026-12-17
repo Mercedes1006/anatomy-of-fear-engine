@@ -247,6 +247,9 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 :root[data-reading=clinical]{--bg:#f2f6f7;--panel:#ffffff;--ink:#132026;--muted:#4c616b;--rule:#c8d6dc;--ox:#0f5266;--ox-ink:#ffffff;--ok:#246342;--warn:#9a5810;--bad:#992420;--focus:#0f5266;color-scheme:light;--pearl:linear-gradient(100deg,#0f4c5c 0%,#2b6777 50%,#132026 100%)}
 :root[data-reading=archival]{--bg:#f5f1e8;--panel:#fbf9f3;--ink:#1f1a15;--muted:#5e554a;--rule:#d4cab9;--ox:#7c2d12;--ox-ink:#fbf9f3;--ok:#2f5d3a;--warn:#8a4b12;--bad:#8f1f1b;--focus:#7c2d12;color-scheme:light;--pearl:linear-gradient(100deg,#4a2511 0%,#7c2d12 50%,#2b2118 100%)}
 :root[data-reading=sepia]{--bg:#f1e6d2;--panel:#f8f0df;--ink:#2a1f16;--muted:#6c5947;--rule:#d1bf9e;--ox:#6b2f1a;--ox-ink:#fdf8ee;--ok:#315c38;--warn:#8c4e12;--bad:#8f211c;--focus:#6b2f1a;color-scheme:light;--pearl:linear-gradient(100deg,#522818 0%,#7d451f 50%,#2a1f16 100%)}
+:root[data-reading=candlelit]{--bg:#17110d;--panel:#221912;--ink:#f2e5ce;--muted:#b8a286;--rule:#453526;--ox:#d99b38;--ox-ink:#140e09;--ok:#82b37c;--warn:#e5a44d;--bad:#df6f60;--focus:#eab254;color-scheme:dark;--pearl:linear-gradient(100deg,#f5e6cc 0%,#e5b25d 32%,#d88a56 64%,#f5e6cc 100%)}
+:root[data-reading=abattoir]{--bg:#ebf2f0;--panel:#f9fcfb;--ink:#121c1b;--muted:#4d6360;--rule:#c2d4d0;--ox:#8f1922;--ox-ink:#ffffff;--ok:#236143;--warn:#9a5210;--bad:#a6141e;--focus:#8f1922;color-scheme:light;--pearl:linear-gradient(100deg,#6e1118 0%,#8f1922 45%,#1a2e2c 100%)}
+:root[data-reading=nocturne]{--bg:#090c18;--panel:#11162b;--ink:#e3e8f5;--muted:#93a0c2;--rule:#273154;--ox:#9db4e8;--ox-ink:#090c18;--ok:#72b89a;--warn:#dfb06c;--bad:#e0727a;--focus:#b6c8f2;color-scheme:dark;--pearl:linear-gradient(100deg,#f0f4ff 0%,#a9c0f5 30%,#d5c8f5 62%,#b2dedc 85%,#f0f4ff 100%)}
 
 /* v2.0 Forge, Suspense Matrix, Dread Curve & Relationship Web */
 .table-scroll{overflow-x:auto;width:100%}
@@ -309,3 +312,8 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 .cork-note{min-height:3.2em;font-size:.88rem;padding:6px 8px;margin-top:6px}
 .tl-era{margin:0 0 18px;padding-left:14px;border-left:2px solid var(--rule)}
 .tl-node{border:1px solid var(--rule);border-left:4px solid var(--ox);background:var(--panel);padding:10px 12px;margin:0 0 8px}
+
+/* v4.0 Unforgiving Sprint Mode & Interactive Floorplan */
+.mstext.unforgiving-active{border-color:var(--bad);box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 28%,transparent)}
+.mstext.unforgiving-pulse{box-shadow:0 0 18px color-mix(in srgb,var(--bad) 75%,transparent)!important}
+.map-svg{touch-action:none;user-select:none}
