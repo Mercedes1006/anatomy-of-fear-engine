@@ -8,7 +8,7 @@
   const chosen = {};    // project id -> Set of ids picked for combining
   const prefs = {};     // panel key -> { category, intensity }
 
-  const pref = (key) => (prefs[key] = prefs[key] || { category: 'random', intensity: 2 });
+  const pref = (key) => (prefs[key] = prefs[key] || { category: 'random', intensity: 2, pack: 'all' });
 
   async function run(fn, okMsg) {
     try { const r = await fn(); if (okMsg) UI.toast(typeof okMsg === 'function' ? okMsg(r) : okMsg); app().rerender(); return r; }
@@ -79,16 +79,19 @@
     const p = pref(key, q);
     const sel = h('select', { 'aria-label': 'Kind of wildcard', onchange: (e) => { p.category = e.target.value; } },
       W.CATEGORIES.map(([k, label]) => h('option', { value: k, selected: k === p.category }, label)));
+    const packSel = W.PACKS ? h('select', { 'aria-label': 'Subgenre pack', onchange: (e) => { p.pack = e.target.value; } },
+      W.PACKS.map(([k, label]) => h('option', { value: k, selected: k === (p.pack || 'all') }, label))) : null;
     const slider = h('input', { type: 'range', min: 1, max: 5, step: 1, value: p.intensity, 'aria-label': 'Intensity',
       oninput: (e) => { p.intensity = Number(e.target.value); out.textContent = p.intensity + ': ' + W.INTENSITY[p.intensity]; } });
     const out = h('output', null, p.intensity + ': ' + W.INTENSITY[p.intensity]);
     const desc = W.CATEGORIES.find((c) => c[0] === p.category);
     return h('div', { class: 'wcontrols' },
       h('label', null, 'Kind ', sel),
+      packSel ? h('label', null, 'Flavor pack ', packSel) : null,
       h('label', null, 'Intensity ', slider, ' ', out),
       h('button', { type: 'button', class: 'primary', onclick: async () => {
         const prev = current[key] && repo().get('wildcards', current[key]);
-        const n = await run(() => W.draw(repo(), pid, { category: p.category, intensity: p.intensity, questionId: q ? q.id : null }));
+        const n = await run(() => W.draw(repo(), pid, { category: p.category, pack: p.pack || 'all', intensity: p.intensity, questionId: q ? q.id : null }));
         if (n) {
           if (prev && prev.state === 'shown' && !prev.locked) await repo().purge('wildcards', prev.id);
           current[key] = n.id; app().rerender();

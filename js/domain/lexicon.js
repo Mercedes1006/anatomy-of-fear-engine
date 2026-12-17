@@ -13,14 +13,14 @@
     ['atmos', 'Atlas of Atmosphere', 'Rooms, light, air and weather: the evidence a place gives.'],
     ['decay', 'Dictionary of Decay', 'Rot, corrosion, wear and the slow failure of materials.'],
     ['uncanny', 'Dictionary of the Uncanny', 'Familiar things made strange: doubles, thresholds and disturbed perception.'],
-    ['sensory', 'Sensory Compendium', 'Sound, smell, taste, touch, temperature and light (starter set).'],
-    ['devices', 'Literary Device Library', 'Techniques and structures, each with an original demonstration (starter set).'],
-    ['suffering', 'Lexicon of Suffering', 'Grief, shame, guilt, anguish, helplessness, resentment and numbness (starter set).'],
-    ['material', 'Macabre Material Library', 'Bone, wax, vellum, metal, cloth and other materials, with their histories and uses (starter set).'],
-    ['movement', 'Dictionary of Movement', 'Human, animal, involuntary and unnatural movement (starter set).'],
-    ['light', 'Color, Light and Shadow', 'Colours, light, shadow, translucency and the look of skin in light (starter set).'],
-    ['dialogue', 'Dialogue and Silence', 'How people speak, evade, interrupt and fall silent (starter set).'],
-    ['behavior', 'Dictionary of Character Behavior', 'Gestures, habits and ways of hiding feeling (starter set).']
+    ['sensory', 'Sensory Compendium', 'Sound, smell, taste, touch, temperature and the physical texture of a scene.'],
+    ['devices', 'Literary Device Library', 'Horror craft techniques and narrative structures, each with an original demonstration.'],
+    ['suffering', 'Lexicon of Suffering', 'Grief, shame, guilt, anguish, complicity, helplessness, resentment and numbness.'],
+    ['material', 'Macabre Material Library', 'Bone, wax, steel, linoleum, gauze, vellum, plaster and the histories objects carry.'],
+    ['movement', 'Dictionary of Movement', 'Human, animal, involuntary, predatory and unnatural motion.'],
+    ['light', 'Color, Light and Shadow', 'Colours, glare, fluorescent sterile light, shadow, translucency and the look of skin.'],
+    ['dialogue', 'Dialogue and Silence', 'How people speak, deflect, soothe, interrupt, lie politely and fall silent.'],
+    ['behavior', 'Dictionary of Character Behavior', 'Gestures, micro-habits, hypervigilance and ways of hiding terror or complicity.']
   ];
   L.GENRES = { any: 'Any horror', psych: 'Psychological', gothic: 'Gothic', religious: 'Religious', body: 'Body horror', cosmic: 'Cosmic', folk: 'Folk', domestic: 'Domestic', medical: 'Medical', historical: 'Historical', existential: 'Existential', weird: 'Weird fiction' };
   L.REGISTERS = { neutral: 'Neutral', literary: 'Literary', archaic: 'Archaic', clinical: 'Clinical', colloquial: 'Colloquial', ecclesiastical: 'Ecclesiastical', technical: 'Technical' };

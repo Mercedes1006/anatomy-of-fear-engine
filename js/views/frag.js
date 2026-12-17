@@ -23,7 +23,7 @@
     ta.dispatchEvent(new Event('input')); ta.focus();
   }
 
-  // Flexible alternate frames so Level 1 Fill-in-the-Blanks is never stuck in one rigid mad-lib skeleton
+  // Flexible alternate frames so Level 1 Fill-in-the-Blanks is NEVER stuck in one rigid mad-lib skeleton
   const ALT_FRAMES = {
     'opening-line': [
       { label: 'Quiet Routine Broken', template: 'Every shift, ___ ___, until ___.', hints: ['who or what (e.g., Mara)', 'the calm routine', 'the first small wrong detail'] },
@@ -34,13 +34,60 @@
       { label: 'Polite Institution', template: 'At ___, the rule is simple: ___. Everyone smiles about it, right up until ___.', hints: ['facility / place', 'the routine rule', 'the disturbing crack'] },
       { label: 'Intimate Unease', template: '___ still smells faintly of ___. When ___ walked in, nobody looked up.', hints: ['room or setting', 'a layered smell', 'character name'] }
     ],
+    'character-intro': [
+      { label: 'Habit & Tell', template: '___ always ___ before speaking, as if checking whether ___.', hints: ['character name', 'small physical habit', 'hidden anxiety or rule'] },
+      { label: 'Polite Mask', template: 'Everyone at ___ liked ___; only ___ noticed how still their hands stayed.', hints: ['place', 'character name', 'observant witness'] }
+    ],
     'setting': [
       { label: 'Evidence of Use', template: 'Inside ___, the air carried ___. Someone had tried to hide ___, yet ___ remained.', hints: ['room name', 'smell or temperature', 'what was scrubbed/concealed', 'the lingering clue'] },
       { label: 'Clinical Stillness', template: 'The light in ___ made ___ look ___. Only the sound of ___ broke the quiet.', hints: ['room name', 'an object or surface', 'an unsettling visual detail', 'a small background sound'] }
     ],
+    'object': [
+      { label: 'Evidence in the Hand', template: '___ felt ___ in the palm—too ___ for something kept in ___.', hints: ['object name', 'weight or temperature', 'surprising quality', 'where it was found'] },
+      { label: 'Hidden Inscription', template: 'At first glance, ___ looked ordinary, until ___ turned it over and saw ___.', hints: ['object name', 'character', 'hidden mark, date, or damage'] }
+    ],
+    'sensory': [
+      { label: 'Layered Contrast', template: 'The air in ___ smelled first of ___, and underneath that, unmistakably of ___.', hints: ['room or hallway', 'expected clean/familiar smell', 'wrong note beneath'] },
+      { label: 'Bodily First Notice', template: '___ felt it in their ___ before seeing anything: ___.', hints: ['character', 'teeth, palms, ears, or throat', 'exact physical texture or pressure'] }
+    ],
+    'monologue': [
+      { label: 'Polite Excuse', template: 'It had to be ___. Everyone here was ___. Still, ___ checked ___ twice.', hints: ['ordinary cause', 'reassuring label', 'character', 'lock, chart, or door'] },
+      { label: 'Delayed Realization', template: 'For three days ___ told themselves ___. On the fourth morning, ___ made that impossible.', hints: ['character', 'comforting lie', 'undeniable clue'] }
+    ],
     'dialogue': [
       { label: 'Polite Evasion', template: '“___?” ___ asked. ___ did not look up from ___. “___.”', hints: ['the uncomfortable question', 'questioner', 'responder', 'an ordinary object/task', 'a calm deflection'] },
       { label: 'Threat Masked as Care', template: '“You seem tired, ___,” ___ said gently, setting ___ on the table. “We only want ___.”', hints: ['listener name', 'authority figure', 'charged object', 'the polite euphemism'] }
+    ],
+    'foreshadowing': [
+      { label: 'Buried in a Joke', template: '___ laughed and remarked that ___ always ___, before changing the subject to ___.', hints: ['speaker', 'place, object, or rule', 'uncanny detail', 'ordinary distraction'] },
+      { label: 'Two Uses', template: 'Beside ___ sat ___, which ___ insisted was only for ___.', hints: ['mundane landmark', 'charged object', 'host/keeper', 'innocent cover purpose'] }
+    ],
+    'discovery': [
+      { label: 'Pattern Clicks', template: '___ opened ___ expecting ___. Instead, every page listed ___.', hints: ['character', 'drawer, file, or door', 'ordinary expectation', 'chilling pattern'] },
+      { label: 'Quiet Realization', template: 'Nothing inside ___ looked violent—only ___, which meant ___.', hints: ['room or box', 'one neat wrong detail', 'the quiet dread conclusion'] }
+    ],
+    'transformation': [
+      { label: 'Bloodless Shift', template: 'When ___ touched ___, it no longer felt ___. Worse, ___ felt oddly ___.', hints: ['character', 'skin, scar, or mirror', 'normal sensation', 'character', 'wrong calm emotion'] },
+      { label: 'Observed by Another', template: '___ hadn’t noticed ___ until ___ stopped mid-sentence and stared at their ___.', hints: ['character', 'the subtle change', 'witness', 'hands, eyes, or posture'] }
+    ],
+    'revelation': [
+      { label: 'Re-reading Kindness', template: 'Every time ___ had offered ___, it hadn’t been ___; it had been ___.', hints: ['authority/host', 'Act 1 kindness or routine', 'what we thought', 'the terrifying real purpose'] },
+      { label: 'The Ledger Truth', template: 'The ___ was never meant to ___. It was built to ___.', hints: ['rule, room, or ritual', 'innocent cover purpose', 'real horrifying function'] }
+    ],
+    'ending-paragraph': [
+      { label: 'Quiet Complicity', template: 'These days, ___ barely notices ___. When newcomers ask about ___, ___ just smiles and says ___.', hints: ['character', 'the Act 1 horror', 'the warning sign', 'character', 'polite reassuring line'] },
+      { label: 'False Freedom', template: '___ lives far from ___ now, yet still wakes at ___ to check ___.', hints: ['character', 'old setting', 'specific hour', 'door, lock, or reflection'] }
+    ],
+    'final-sentence': [
+      { label: 'Stark Short Beat', template: 'Nobody has asked about ___ since ___.', hints: ['missing person or rule', 'pivotal event'] },
+      { label: 'Chilling Warmth', template: 'It feels almost like ___ now.', hints: ['home, mercy, sleep, or kindness'] }
+    ],
+    'title-logline': [
+      { label: 'Trap Premise', template: 'Trapped inside ___, ___ uncovers ___—and must ___ before ___.', hints: ['setting', 'protagonist', 'dark secret', 'desperate choice', 'ticking clock'] },
+      { label: 'Moral Dilemma', template: 'After ___, ___ realizes the only way to save ___ is to ___.', hints: ['inciting event', 'protagonist', 'beloved/self', 'unthinkable cost'] }
+    ],
+    'synopsis': [
+      { label: 'Compact 4-Beat', template: 'Set in ___, ___ follows ___ as they discover ___. When ___, they must ___, ending with ___.', hints: ['setting', 'working title', 'protagonist', 'core horror', 'midpoint twist', 'climax action', 'final fate'] }
     ]
   };
 
@@ -58,11 +105,21 @@
     if (fg && Array.isArray(fg.motifs)) {
       fg.motifs.slice(0, 5).forEach((m) => out.push({ label: m.term.toLowerCase(), tag: 'Motif' }));
     }
+    if (fg && fg.threatAutopsy && fg.threatAutopsy.name) {
+      out.push({ label: fg.threatAutopsy.name.slice(0, 48), tag: 'Threat' });
+    }
     if (fg && fg.threatAutopsy && fg.threatAutopsy.euphemism) {
       out.push({ label: fg.threatAutopsy.euphemism.slice(0, 48), tag: 'Euphemism' });
     }
     if (fg && fg.anatomy && fg.anatomy.sensorySmell) {
       out.push({ label: fg.anatomy.sensorySmell.slice(0, 48), tag: 'Smell' });
+    }
+    if (fg && fg.anatomy && fg.anatomy.surfaceMask) {
+      out.push({ label: fg.anatomy.surfaceMask.slice(0, 48), tag: 'Mask' });
+    }
+    if (S) {
+      S.inBranch(R, 'facts', pid, bid).filter((f) => f.status === 'canon' && f.value && f.value.length <= 44).slice(0, 4)
+        .forEach((f) => out.push({ label: f.value, tag: 'Canon' }));
     }
     return out;
   }
@@ -70,7 +127,9 @@
   // ---------- assistance levels ----------
   function levelBody(pid, sc, s, draftTa) {
     if (s.level === 1) {
-      const frames = [{ label: 'Classic Frame', template: sc.blank.template, hints: sc.blank.hints }].concat(ALT_FRAMES[sc.id] || []);
+      const frames = Array.isArray(sc.frames) && sc.frames.length
+        ? sc.frames
+        : [{ label: 'Classic Frame', template: sc.blank.template, hints: sc.blank.hints }].concat(ALT_FRAMES[sc.id] || []);
       s.frameIdx = s.frameIdx || {};
       const fIdx = (s.frameIdx[sc.id] || 0) % frames.length;
       const activeFrame = frames[fIdx];
@@ -252,6 +311,6 @@
       const items = list.map((f) => fragCard(pid, f, s));
       UI.put(main, k === 'rejected' ? h('details', null, h('summary', null, label + ' (' + list.length + ')'), items) : [h('h3', null, label + ' (' + list.length + ')'), items]);
     });
-    UI.put(main, h('p', { class: 'hint' }, AOF.SCAFFOLDS.length + ' fragment kinds, each with an original example. More kinds (dialogue variations, synopses of other lengths, epigraphs, blurbs) arrive with Version 3.'));
+    UI.put(main, h('p', { class: 'hint' }, AOF.SCAFFOLDS.length + ' horror fragment exercises, each with switchable natural sentence frames, live Story Bible quick-fill chips, guided steps, and original examples.'));
   };
 })(typeof window !== 'undefined' ? window : globalThis);

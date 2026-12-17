@@ -44,7 +44,29 @@
     }
     const pNow = repoNow.get('projects', pid);
     const disp = Q.resolveDisplay ? Q.resolveDisplay(repoNow, pid, q) : { prompt: q.prompt };
-    const knifeTag = prev && (prev.emittedTags || []).find((t) => Q.TURN_KNIFE && Q.TURN_KNIFE[t]);
+    const knifeBox = h('div', { class: 'banner', style: 'display:none;margin:10px 0' });
+    const updateKnife = () => {
+      const checkedIds = opts.map((l) => l.querySelector('input')).filter((i) => i && i.checked).map((i) => i.value);
+      const activeTags = [];
+      (q.options || []).forEach((o) => { if (checkedIds.includes(o.id)) (o.emits || []).forEach((t) => activeTags.push(t)); });
+      if (!activeTags.length && prev && prev.emittedTags) prev.emittedTags.forEach((t) => activeTags.push(t));
+      const match = activeTags.find((t) => Q.TURN_KNIFE && Q.TURN_KNIFE[t]);
+      knifeBox.innerHTML = '';
+      if (!match) { knifeBox.style.display = 'none'; return; }
+      knifeBox.style.display = '';
+      knifeBox.appendChild(h('strong', null, 'Turn the knife: '));
+      knifeBox.appendChild(document.createTextNode(Q.TURN_KNIFE[match]));
+      if (custom) {
+        knifeBox.appendChild(document.createTextNode(' '));
+        knifeBox.appendChild(h('button', { type: 'button', style: 'min-height:28px;padding:2px 9px;font-size:.82rem;margin-left:6px', onclick: () => {
+          const cur = custom.value.trim();
+          custom.value = (cur ? cur + '\n' : '') + Q.TURN_KNIFE[match] + ' ';
+          custom.focus();
+        } }, 'Answer this in my note'));
+      }
+    };
+    opts.forEach((l) => { const inp = l.querySelector('input'); if (inp) inp.addEventListener('change', updateKnife); });
+    updateKnife();
     const bankNote = q.bank !== 'core' ? h('span', { class: 'badge' }, 'Opened by your ' + Q.BANKS[q.bank].label + ' choices') : null;
     return h('section', { class: 'qcard', 'aria-labelledby': 'qp-' + q.id },
       pNow && pNow.logline ? h('p', { class: 'specimen' }, pNow.title + ' — ' + pNow.logline) : null,
@@ -58,7 +80,7 @@
       V.lessonLinks ? V.lessonLinks('category', q.category) : null,
       keptCanon.length ? h('p', { class: 'banner warn' }, 'Your earlier answer is confirmed canon and stays locked. A new answer is added as a possibility, and the story bible will flag any contradiction.') : null,
       opts.length ? h('fieldset', null, h('legend', null, q.mode === 'multi' ? (q.max ? 'Choose up to ' + q.max + ' (each becomes its own atomic fact)' : 'Choose any that fit (atomic facts)') : 'Choose one'), opts) : null,
-      knifeTag ? h('div', { class: 'banner' }, h('strong', null, 'Turn the knife (' + knifeTag + '): '), Q.TURN_KNIFE[knifeTag]) : null,
+      knifeBox,
       custom, custom && V.wildPanel ? V.wildPanel(pid, q, (t) => { custom.value = t; custom.focus(); }) : null, blankRow,
       canonBox ? h('label', { class: 'check' }, canonBox, ' Make this confirmed canon now (otherwise it goes to the story bible as a possibility)') : null,
       h('div', { class: 'row' },

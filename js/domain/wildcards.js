@@ -24,6 +24,16 @@
   ];
   W.categoryLabel = (k) => (W.CATEGORIES.find((c) => c[0] === k) || [k, k])[1];
   W.INTENSITY = { 1: 'Subtle and plausible', 2: 'Strange', 3: 'Experimental', 4: 'Grotesque', 5: 'Philosophically disturbing' };
+  W.PACKS = [
+    ['all', 'Auto-match my story'],
+    ['medical', 'Medical & Body'],
+    ['domestic', 'Domestic & Gothic'],
+    ['folk', 'Folk & Rural'],
+    ['institutional', 'Institutional & Social'],
+    ['psych', 'Psychological & Identity'],
+    ['architectural', 'Architectural & Liminal'],
+    ['cosmic', 'Occult & Cosmic']
+  ];
   W.HIST_CAUTION = 'The documented part is a summary. Check specifics in a reliable source before you rely on them. Everything after "What if" is fiction.';
 
   W.POOLS = {};
@@ -114,7 +124,7 @@
     const q = opts.questionId && AOF.Q ? AOF.Q.get(opts.questionId) : null;
     const sp = storyPools(repo, pid, tags);
     return {
-      tags, q, story: sp,
+      tags, q, story: sp, pack: opts.pack || 'all',
       option: q ? (q.options || []).map((o) => o.label) : [],
       cabinet: W.ownMaterial(repo, pid).map((m) => m.text),
       expectation: W.softExpectations(repo, pid)
@@ -145,7 +155,8 @@
   function usable(t, ctx, intensity) {
     if (intensity < t.min || intensity > t.max) return false;
     if (t.q && !ctx.q) return false;
-    if (t.when && !(AOF.Q && AOF.Q.passes(t.when, ctx.tags))) return false;
+    const explicitPack = ctx.pack && ctx.pack !== 'all' && t.pack === ctx.pack;
+    if (t.when && !explicitPack && !(AOF.Q && AOF.Q.passes(t.when, ctx.tags))) return false;
     for (const s of slotNames(t.text)) {
       const p = poolOf(s);
       const unique = new Set(poolItems(p, ctx, intensity).map(itemText));
@@ -196,6 +207,14 @@
 
   function pickTemplate(repo, pid, cat, intensity, ctx, rand, avoidId) {
     let pool = W.TEMPLATES.filter((t) => t.cat === cat && usable(t, ctx, intensity));
+    if (ctx.pack && ctx.pack !== 'all') {
+      const exactCatPack = pool.filter((t) => t.pack === ctx.pack);
+      if (exactCatPack.length) pool = exactCatPack;
+      else if (cat === 'random') {
+        const anyCatPack = W.TEMPLATES.filter((t) => t.pack === ctx.pack && usable(t, ctx, intensity));
+        if (anyCatPack.length) pool = anyCatPack;
+      }
+    }
     if (ctx.q) {
       const qs = pool.filter((t) => t.q);
       if (qs.length) pool = qs;
@@ -204,7 +223,7 @@
     const recent = W.list(repo, pid).slice(0, 6).map((r) => r.templateId).concat(W._recent[pid] || []);
     const fresh = pool.filter((t) => t.id !== avoidId && !recent.includes(t.id));
     const choose = fresh.length ? fresh : pool.filter((t) => t.id !== avoidId).length ? pool.filter((t) => t.id !== avoidId) : pool;
-    const weights = choose.map((t) => (t.when ? 3 : 1));
+    const weights = choose.map((t) => (ctx.pack !== 'all' && t.pack === ctx.pack ? 5 : t.when ? 3 : 1));
     let total = weights.reduce((a, b) => a + b, 0);
     let x = rand() * total;
     for (let i = 0; i < choose.length; i++) { x -= weights[i]; if (x < 0) return choose[i]; }

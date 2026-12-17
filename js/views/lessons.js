@@ -56,7 +56,8 @@
         catch (e) { UI.toast(e.message); }
       } }, u.studied ? 'Mark as not studied' : 'Mark as studied');
     const cats = (AOF.Q ? AOF.Q.CATEGORIES : []).filter(([k]) => l.categories.includes(k)).map(([, label]) => label);
-    const kinds = (AOF.SCAFFOLDS || []).filter((s) => l.scaffolds.includes(s.id)).map((s) => s.label || s.title || s.id);
+    const matchedScaffolds = (AOF.SCAFFOLDS || []).filter((s) => l.scaffolds.includes(s.id));
+    const latestProj = R.list('projects')[0] || null;
     UI.put(main,
       h('p', { class: 'crumbs' }, h('a', { href: '#lessons' }, 'Lessons'), ' / ', theme || ''),
       h('h1', null, l.title),
@@ -71,12 +72,14 @@
       h('section', { class: 'card' }, h('h2', null, 'Watch out for'), h('ul', null, l.pitfalls.map((a) => h('li', null, a)))),
       h('section', { class: 'card' }, h('h2', null, 'Try it'), h('p', null, l.tryIt),
         h('label', { for: 'lesson-practice' }, 'Your practice (saves as you type)'), ta,
-        h('div', { class: 'row' }, studied,
-          h('button', { type: 'button', onclick: async () => { await saveNow(); app().saveText('lesson ' + l.id + ' practice.txt', l.title + '\n\nExercise: ' + l.tryIt + '\n\n' + ta.value, 'practice'); } }, 'Save practice as text'))),
+        h('div', { class: 'row wrap' }, studied,
+          h('button', { type: 'button', onclick: async () => { await saveNow(); app().saveText('lesson ' + l.id + ' practice.txt', l.title + '\n\nExercise: ' + l.tryIt + '\n\n' + ta.value, 'practice'); } }, 'Save practice as text'),
+          latestProj && matchedScaffolds[0] ? h('a', { class: 'btn', href: '#frag-' + latestProj.id, onclick: () => V.fragPreset && V.fragPreset(latestProj.id, matchedScaffolds[0].id) }, 'Practice in Fragments (' + matchedScaffolds[0].label + ') →') : null)),
       h('section', { class: 'card' }, h('h2', null, 'Where this connects'),
         l.terms.length ? h('p', null, 'Words: ', ...l.terms.flatMap((t, k) => [k ? ', ' : '', termLink(t)])) : null,
         cats.length ? h('p', null, 'Guided questions about: ' + cats.join(', ') + '.') : null,
-        kinds.length ? h('p', null, 'Fragments: ' + kinds.join(', ') + '.') : null),
+        matchedScaffolds.length ? h('p', null, 'Fragments: ', ...matchedScaffolds.flatMap((sc, k) => [k ? ', ' : '',
+          latestProj ? h('a', { href: '#frag-' + latestProj.id, onclick: () => V.fragPreset && V.fragPreset(latestProj.id, sc.id) }, sc.label) : h('span', null, sc.label)])) : null),
       h('p', { class: 'row' },
         prev ? h('a', { href: '#lesson-' + prev.id }, 'Previous: ' + prev.title) : null,
         next ? h('a', { href: '#lesson-' + next.id }, 'Next: ' + next.title) : null)

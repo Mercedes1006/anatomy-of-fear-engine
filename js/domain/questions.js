@@ -82,13 +82,50 @@
   };
   Q.blankSlots = (template) => (String(template).match(/___/g) || []).length;
 
-  // Phase 2: Resolve skip-safe wording, anti-collision framing, and Turn-the-Knife probes for any question.
+  // Phase 2 + Wave 1: Resolve skip-safe wording, anti-collision framing, and Turn-the-Knife probes for any question.
   Q.TURN_KNIFE = {
     'past:harm': 'Who still bears the scar—or paid the price—for the harm they caused?',
+    'past:failure': 'Who died, vanished, or broke because they froze for three seconds too long?',
+    'past:escape': 'What small habit from the place they fled still betrays them when they are tired?',
+    'past:gap': 'Who remembers the missing hours—and refuses to tell them why they are smiling?',
+    'past:loss': 'What ordinary object belonging to the dead do they still reach for by reflex?',
     'perp:balance': 'What polite slogan printed on walls or forms makes this atrocity sound humane?',
+    'perp:love': 'What tender gesture does the perpetrator perform right before doing something unforgivable?',
+    'perp:duty': 'Who taught the perpetrator that obedience is a form of kindness?',
+    'perp:saving': 'If they stopped doing this tomorrow, what worse catastrophe do they genuinely believe would follow?',
+    'perp:progress': 'How many failed earlier prototypes are still locked in the lower archive?',
     'cross:mercy': 'Who looks the protagonist in the eye and begs them to cross the line?',
+    'cross:love': 'Would the person they are trying to save forgive what they become to save them?',
+    'cross:gradual': 'What was the very first tiny compromise that felt too trivial to refuse?',
+    'cross:belonging': 'What compliment from the group made the protagonist stop checking the exits?',
     'cage:nowhere': 'What happened to the last person who tried walking past the perimeter?',
-    'contra:fascination': 'What quiet moment makes the protagonist realize how easy it would be to belong here?'
+    'cage:bond': 'Who would be punished in the protagonist’s place the moment they run?',
+    'cage:belief': 'What terrifying sentence did the protagonist repeat to themselves until it felt like truth?',
+    'cage:changed': 'What part of the protagonist’s body or routine now only works inside this place?',
+    'contra:fascination': 'What quiet moment makes the protagonist realize how easy it would be to belong here?',
+    'contra:devotion': 'What part of the horror still feels strangely like being loved?',
+    'contra:obedience': 'When did following the rule start feeling safer than thinking for themselves?',
+    'contra:resentment': 'Who do they secretly hope the threat notices next?',
+    'fear:autonomy': 'What single involuntary movement proves their body is no longer entirely theirs?',
+    'fear:complicity': 'What paperwork, signature, or small errand already binds their hands to the crime?',
+    'fear:contamination': 'What harmless daily act—breathing, eating, touching a doorknob—now feels suspect?',
+    'fear:identity': 'Which childhood memory no longer sounds like their own voice when they recall it?',
+    'fear:perception': 'What piece of physical evidence disagrees with what every other person in the room swears happened?',
+    'setting:institution': 'Which corridor smells cleanest—and what stain is that bleach working hardest to erase?',
+    'setting:home': 'Which room in the house still looks untouched, as if waiting for someone who never left?',
+    'setting:enclosed': 'Where does the air come from—and what happens when someone covers that vent?',
+    'inst:logs': 'What happens on the day a line in the log is filled out in someone else’s handwriting?',
+    'inst:reclass': 'What euphemistic stamp goes onto a folder the afternoon a staff member stops being staff?',
+    'inst:coopted': 'What single phrase does the returned whistleblower repeat with the exact cadence of the director?',
+    'euph:medical': 'What everyday surgical or care word makes the protagonist flinch whenever they hear it in a hallway?',
+    'ident:speech': 'What do their eyes communicate in the silence after everyone assumes they can no longer understand?',
+    'ident:number': 'When does the protagonist accidentally catch themselves referring to a person by their lot or room number?',
+    'phil:comfort': 'What small luxury in the protagonist’s own life depends directly on not looking behind the curtain?',
+    'phil:mercy': 'At what exact moment does “ending their suffering” become convenient for the people in charge?',
+    'consent:pressured': 'What polite silence in the room made saying “no” feel socially impossible?',
+    'consent:gladly': 'What did they think they were agreeing to—and which clause in the fine print did they skim?',
+    'ending:cyclical': 'What small gesture from Act 1 does the protagonist perform for the new arrival on the final page?',
+    'ending:pyrrhic': 'They survived—so why can they no longer bear the sound of a locked door or a quiet room?'
   };
   Q.resolveDisplay = (repo, pid, q, bid) => {
     bid = bid || S.activeBranch(repo, pid);

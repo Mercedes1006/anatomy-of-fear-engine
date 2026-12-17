@@ -225,6 +225,152 @@
       pitfalls: ['Thesaurus verbs that draw attention to themselves.', 'Every verb straining for effect, which tires the reader.'],
       tryIt: 'Take a paragraph you have written and circle every verb. Replace three generic ones with precise ones from the Verbs of Horror library.',
       categories: ['manifestation', 'emotion'], scaffolds: ['sensory', 'transformation'], terms: ['seep', 'ooze', 'twitch', 'congeal', 'loom']
+    },
+
+    // ==================== Wave 1 Expansion (+12 -> 30 Lessons) ====================
+    {
+      id: 'L-19', theme: 'people', title: 'The hospitality trap: warmth as a cage',
+      principle: 'In folk, gothic, and domestic horror, overwhelming kindness often traps a protagonist faster than chains ever could.',
+      why: 'Readers expect villains to snarl. When a host pours hot tea, fixes a flat tire, and genuinely worries over the protagonist’s coat while quietly taking their keys, ordinary social etiquette stops the character from screaming—and makes escaping feel painfully rude.',
+      demo: { weak: 'The villagers glared angrily at her and locked the gate.',
+        strong: 'They carried her suitcase upstairs before she could protest, laid a hot-water bottle between the sheets, and insisted the bridge road was far too washed out for driving before Friday.',
+        note: 'Zero hostility, total captivity. Politeness strips the protagonist of an obvious excuse to bolt.' },
+      alternatives: ['Let one villager slip and drop the smile for half a second when they think nobody is watching.', 'Make the protagonist actually need the warmth—so leaving hurts emotionally as well as physically.'],
+      pitfalls: ['Making the hospitality cartoonishly creepy from line one so no sane character would stay.', 'Forgetting to show the small moment where kindness turns into subtle restriction.'],
+      tryIt: 'Write a 150-word welcome scene where a host prevents a guest from leaving without ever raising their voice or issuing a direct refusal.',
+      categories: ['social', 'culture', 'relationships'], scaffolds: ['power-shift', 'dialogue'], terms: ['coax', 'soothe', 'hovering', 'appeasement']
+    },
+    {
+      id: 'L-20', theme: 'language', title: 'Clinical detachment & institutional euphemism',
+      principle: 'When a system describes atrocity in calm, hygienic, or administrative language, the reader’s conscience does twice the work.',
+      why: 'Melodramatic prose tells the reader how terrible something is; bureaucratic or medical language hides the terror behind polite words ("compliance," "resolution," "transfer")—forcing the reader to translate the euphemism into flesh and blood.',
+      demo: { weak: 'The evil doctors tortured the helpless test subjects in the dark lab.',
+        strong: 'Under bright fluorescent tubes, the intake clerk thanked Subject 14 for her continued patience, logged a two-pound variance, and ticked the box marked READY FOR TRANSFER.',
+        note: 'Sterile nouns and polite verbs create moral nausea far sharper than overt villainy.' },
+      alternatives: ['Let one clerk slip into plain human language for a single word—then quickly correct themselves back into jargon.', 'Use found documents (shift logs, memos, inspection forms) as chapter openers.'],
+      pitfalls: ['Becoming so dry and abstract that the reader feels nothing at all—always drop one small warm bodily detail against the cold prose.', 'Inventing vague sci-fi jargon instead of plausible everyday institutional wording.'],
+      tryIt: 'Write a 4-item shift handover memo where items 1, 2, and 4 are totally mundane and item 3 conceals something horrifying in calm clinical phrasing.',
+      categories: ['social', 'occupation', 'culture'], scaffolds: ['epigraph', 'clinical-exam'], terms: ['euphemism', 'antiseptic', 'fluorescent', 'over-compliance']
+    },
+    {
+      id: 'L-21', theme: 'place', title: 'Spatial claustrophobia & shrinking exits',
+      principle: 'Dread climbs sharply when the reader can physically map the room—and watch exits lock, narrow, or fail one by one.',
+      why: 'Fear thrives on concrete geography. If the reader knows there are only two doors and a painted-shut window, every step the threat takes down the corridor automatically tightens the vise.',
+      demo: { weak: 'She felt trapped in the scary basement with nowhere to run.',
+        strong: 'The bulkhead latch lifted cleanly, yet the heavy timber stayed pinned from outside. Behind her, the stairwell bulb clicked off, leaving only the narrow gap behind the furnace.',
+        note: 'Gives the reader real mechanics (latch works, wood weighted outside, light gone) so suffocation feels physical.' },
+      alternatives: ['Use impossible space—a hallway that stretches or loops—so even an unlocked door fails to free them.', 'Create social claustrophobia: a bright crowded room where stepping outside is unthinkable.'],
+      pitfalls: ['Vague "white room" geography where the reader has no idea where doors or windows are until the climax.', 'Making exits fail by magical convenience rather than established physical flaws (swollen wood, painted sashes, lost keys).'],
+      tryIt: 'Sketch three connected rooms and write a scene where the protagonist tries two logical exits, both fail mechanically, and they must move deeper inside.',
+      categories: ['setting', 'conflict', 'climax'], scaffolds: ['claustrophobic-exit', 'threshold-crossing'], terms: ['claustrophobia', 'corridor', 'crawlspace', 'threshold']
+    },
+    {
+      id: 'L-22', theme: 'language', title: 'Dialogue subtext & polite evasion',
+      principle: 'In tense horror conversations, characters almost never answer the real question directly—they deflect, smooth over, and betray themselves with their hands.',
+      why: 'Direct Q&A dumps information and drains suspense. When a question goes unanswered—or gets answered with a sudden offer of tea—the reader hears the unspoken threat screaming underneath.',
+      demo: { weak: '“Are you hiding a monster upstairs?” “No, I am definitely not,” he lied nervously.',
+        strong: '“Who sleeps in the third bedroom?” He wiped a dry glass slowly with his apron. “You haven’t touched your soup. Let me warm it before it skins over.”',
+        note: 'An evasive host + a repetitive physical gesture tells the reader everything without a single lie.' },
+      alternatives: ['Let both speakers know the terrible truth and talk exclusively about wallpaper, weather, or dinner.', 'Use a sudden non-sequitur to snap the safety of a normal chat.'],
+      pitfalls: ['Making characters so cryptic that the reader loses track of what the scene is actually about.', 'Explaining the subtext afterward ("She knew he was avoiding the question").'],
+      tryIt: 'Write an 8-line dialogue where Character A asks about a missing person three times in different ways, and Character B never directly answers once.',
+      categories: ['relationships', 'secrets', 'conflict'], scaffolds: ['dialogue', 'power-shift'], terms: ['deflection', 'hedge', 'parry', 'non-sequitur']
+    },
+    {
+      id: 'L-23', theme: 'info', title: 'Unreliable perception without cheating the reader',
+      principle: 'An unreliable narrator works in horror only when the reader can spot the small hairline fractures in their account as they go.',
+      why: 'A sudden "actually they were crazy the whole time" twist feels like a cheap trick. Letting the reader notice tiny contradictions—dates that slip, witnesses who flinch, locks checked four times—makes the collapse devastating and earned.',
+      demo: { weak: 'Suddenly she realized she had imagined the entire haunting.',
+        strong: 'Nobody had touched the kitchen knives—I had checked the block at ten, eleven, and midnight. Still, when my sister stopped by at noon, she stood in the doorway staring at my sleeve and asked why I was wearing my winter coat indoors.',
+        note: 'The narrator insists everything is fine while accidentally reporting an unmistakable witness reaction.' },
+      alternatives: ['Let the narrator be completely sane—and use a polite community to make them doubt their own eyes.', 'Anchor doubt in a single physical document that disagrees with their memory.'],
+      pitfalls: ['Withholding basic facts the POV character would obviously know just to engineer a twist.', 'Making the narrator purely deluded with zero real external danger.'],
+      tryIt: 'Write a 120-word first-person paragraph where the narrator insists they are calm and safe, while two small physical details quietly prove otherwise.',
+      categories: ['vulnerability', 'revelation', 'contradiction'], scaffolds: ['self-deception', 'monologue'], terms: ['unreliable narrator', 'ritual checking', 'afterimage', 'paranoia']
+    },
+    {
+      id: 'L-24', theme: 'fear', title: 'Body horror through function over gore',
+      principle: 'Losing an ordinary bodily function—or gaining a polite, painless wrong one—often disturbs readers deeper than fountains of blood.',
+      why: 'Gore triggers brief shock and quickly numbs; quiet anatomical wrongness (missing fingerprints, painless healing, a pulse in the wrong wrist) hits the reader’s own body directly and lingers for days.',
+      demo: { weak: 'Blood sprayed everywhere as his arm mutated into hideous tentacles.',
+        strong: 'The kitchen knife slipped cleanly across her palm. It didn’t hurt, didn’t bleed, and by the time she turned on the tap the pale seam had already knitted smooth—leaving no skin lines at all.',
+        note: 'Quiet, intimate, household context makes bodily alienation visceral and unforgettable.' },
+      alternatives: ['Give the altered body an unsettling *benefit* (no more pain, better sleep, deeper calm) so fighting it feels complicated.', 'Show someone else noticing the change before the protagonist does.'],
+      pitfalls: ['Piling graphic shock adjectives on every sentence until the prose turns numbing.', 'Forgetting how the change alters mundane daily chores (buttoning a shirt, eating, sleeping).'],
+      tryIt: 'Describe a small, completely bloodless bodily change noticed during an ordinary morning chore—brushing teeth, tying shoes, or washing hands.',
+      categories: ['abnormality', 'manifestation', 'fear'], scaffolds: ['transformation', 'phantom-sensation'], terms: ['pulse', 'suture', 'reflex', 'calcify']
+    },
+    {
+      id: 'L-25', theme: 'shape', title: 'False safety & the rhythm of dread',
+      principle: 'Unrelieved intensity flattens out; horror needs genuine pockets of warmth, daylight, or laughter so the next drop hurts.',
+      why: 'A nervous system held at maximum alarm for fifty pages goes numb. Letting characters share coffee in morning sun—making the reader genuinely hope they escaped—re-arms the tension completely.',
+      demo: { weak: 'The terrifying night dragged on and things only got scarier and darker.',
+        strong: 'Morning filled the kitchen with butter-yellow sun. They laughed over burnt toast, agreeing to drive straight back to the city after breakfast—right up until she reached for the house keys and found the hook polished clean.',
+        note: 'Real domestic warmth lowers the reader’s shoulders so the final seven words strike twice as hard.' },
+      alternatives: ['Give the protagonist a genuine small victory at the end of Act 1 so they feel competent before the midpoint breaks their plan.', 'Put the scariest moment in bright noon light rather than midnight.'],
+      pitfalls: ['Fake safety that telegraphs "but little did they know..."—let the calm breathe honestly first.', 'Making the safe scene drag on with no underlying tether to the story’s stakes.'],
+      tryIt: 'Write a 120-word daylight scene full of ordinary relief, then break it in the final ten words with one quiet physical clue.',
+      categories: ['emotion', 'stakes', 'revelation'], scaffolds: ['false-safety', 'midpoint-turn'], terms: ['curdled', 'bleached', 'lull', 'grotesque contrast']
+    },
+    {
+      id: 'L-26', theme: 'shape', title: 'The rule of three & broken patterns',
+      principle: 'Establish an uncanny detail twice so the reader locks onto the rule, then twist or escalate it sharply on the third beat.',
+      why: 'Human brains are pattern machines. Beat one plants curiosity, beat two confirms a terrifying rule, and beat three either escalates into personal danger or breaks the rule completely—proving the threat is adapting.',
+      demo: { weak: 'Every day weird things kept happening around the house.',
+        strong: 'On Monday the salt line held intact. On Tuesday a single dry heel-print broke the edge. On Wednesday the salt had been swept into a neat pile on her pillow.',
+        note: 'Three parallel sentences build a ticking metronome straight into the bedroom.' },
+      alternatives: ['Use three witnesses reacting differently to the exact same anomaly.', 'Establish a household safety rule twice, then show it quietly failing on the third night.'],
+      pitfalls: ['Repeating four or five similar beats until pacing sags—three is tight and surgical.', 'Making beat two smaller than beat one instead of clearly raising proximity or stakes.'],
+      tryIt: 'Pick one recurring motif or sound from your story and write three escalating beats across three consecutive days or scenes.',
+      categories: ['manifestation', 'symbolism', 'emotion'], scaffolds: ['rule-of-three', 'foreshadowing'], terms: ['rule of three', 'anaphora', 'synchronicity']
+    },
+    {
+      id: 'L-27', theme: 'info', title: 'Monster economy: rules that can backfire',
+      principle: 'A threat with clear, consistent internal rules is far scarier—and more playable—than an omnipotent force that can do anything.',
+      why: 'When a threat follows specific logic (it can only enter when invited, it mimics only phrases it has heard, it sleeps in bright glare), the protagonist can try clever countermeasures—and the horror peaks when the threat uses the rule in a way nobody predicted.',
+      demo: { weak: 'The entity teleported through the locked door and attacked them instantly.',
+        strong: 'It could never cross an uninvited threshold. So it stood calmly in the rain outside the screen door, repeating her mother’s dying cough until her sister reached blindly for the latch.',
+        note: 'Obeying the monster’s rule forces intelligence, cruelty, and devastating human choice.' },
+      alternatives: ['Keep one hidden clause of the rule secret until the midpoint so a seemingly safe defense fails fairly.', 'Make the rule absurdly mundane (bureaucratic, acoustic, architectural) and treat it with dead seriousness.'],
+      pitfalls: ['Explaining every rule via an old diary lecture—let the reader infer rules through tense experiments.', 'Breaking your own established rules at the climax just to manufacture a scare.'],
+      tryIt: 'Write down two ironclad things your threat MUST do and two things it CANNOT do—then design one scene where it cleverly exploits a loophole.',
+      categories: ['abnormality', 'source', 'conflict'], scaffolds: ['first-glimpse', 'midpoint-turn'], terms: ['threshold', 'mimicry', 'epistemic shift']
+    },
+    {
+      id: 'L-28', theme: 'people', title: 'Complicity: when the protagonist helps the horror',
+      principle: 'Horror becomes unforgettable when the protagonist isn’t merely a spotless victim—when fear, love, exhaustion, or ambition tricks them into tightening the trap themselves.',
+      why: 'Pure innocence invites sympathy, but complicity invites dread and recognition. The moment a character signs the form, locks a door for someone else, or stays silent to protect a loved one, they can no longer walk away clean.',
+      demo: { weak: 'She bravely refused every single bad order from day one.',
+        strong: 'She told herself she was only filling in for the sick clerk—just checking names off the intake sheet for one afternoon—and did not look up until the fourth signature felt completely routine.',
+        note: 'Shows moral erosion in small, believable, horribly human increments.' },
+      alternatives: ['Make the first compromise genuinely compassionate (hiding a terrible truth to spare someone grief).', 'Reveal at the midpoint that an innocent helpful act from chapter one actually armed the threat.'],
+      pitfalls: ['Making the protagonist pointlessly cruel so the reader stops caring about them.', 'Letting them off the hook cleanly at the end with zero cost.'],
+      tryIt: 'Write a short scene where your protagonist makes one tiny, totally understandable compromise that makes them quietly complicit in the story’s horror.',
+      categories: ['morals', 'contradiction', 'stakes'], scaffolds: ['self-deception', 'midpoint-turn'], terms: ['complicity', 'compunction', 'compartmentalizing', 'resignation']
+    },
+    {
+      id: 'L-29', theme: 'language', title: 'Sentence rhythm & panic syntax',
+      principle: 'Long, winding sentences build hypnotic dread and claustrophobia; short, bare sentences replicate shock, freeze, and panic.',
+      why: 'Readers feel pacing in their breath before their intellect registers it. Stretching clauses slows time down like thick honey; snapping into three-word paratactic fragments makes the heartbeat jump.',
+      demo: { weak: 'She heard a noise behind her and turned around very quickly because she was suddenly terrified.',
+        strong: 'The hallway smelled of damp wool and lemon polish and the faint sweet warmth of the furnace ticking over beneath the floorboards where nobody had lived since autumn. Then the latch turned. Slow. Brass on brass. From inside the closet.',
+        note: 'One long atmospheric breath snaps cleanly into four stark beats right at the turn.' },
+      alternatives: ['Use deliberately calm, even, medium-length sentences during extreme violence to create cold clinical numbness.', 'Use a single mid-sentence dash (caesura) right before the fatal noun.'],
+      pitfalls: ['Writing an entire chapter in choppy three-word fragments—it loses all contrast and sounds breathless.', 'Overusing exclamation marks instead of letting short rhythm carry the shock.'],
+      tryIt: 'Write one 35-word winding sentence setting a calm room, immediately followed by three sentences of six words or fewer that shatter it.',
+      categories: ['emotion', 'climax'], scaffolds: ['cold-open', 'wrong-sound'], terms: ['parataxis', 'polysyndeton', 'caesura', 'understatement']
+    },
+    {
+      id: 'L-30', theme: 'shape', title: 'Endings that keep moving after the last page',
+      principle: 'The most haunting horror endings don’t slam a lid shut—they leave an image, cycle, or quiet realization echoing in the reader’s head long after closing the book.',
+      why: 'A neat explanation kills dread by putting the mystery back into a labeled box. Returning to an opening gesture with one chilling shift—or letting the reader count one missing detail—keeps the story alive in the dark.',
+      demo: { weak: 'And so the evil house burned down and she moved away and finally forgot the nightmare.',
+        strong: 'Her new apartment was bright, bare, and three hundred miles from the coast. Only when she unpacked her winter coat did she pause, fingers brushing a small braided straw knot tucked neatly inside the lining.',
+        note: 'Gives relief first, then drops one quiet tactile echo that refuses to close.' },
+      alternatives: ['The mirror ending: the protagonist steps calmly into the exact Act 1 gesture of the person they once feared.', 'The philosophical sting: the monster dies, yet the reader realizes ordinary life still runs on the same bargain.'],
+      pitfalls: ['Cheap "hand pops out of the grave" jump-scare endings that contradict the story’s tone.', 'Over-explaining the twist in a three-paragraph epilogue.'],
+      tryIt: 'Take the calmest concrete image from your opening scene and rewrite it as your final paragraph with one chilling change.',
+      categories: ['ending', 'aftermath', 'symbolism'], scaffolds: ['dread-echo', 'ending-paragraph', 'final-sentence'], terms: ['mirror scene', 'negative space', 'vestige', 'understatement']
     }
   ];
   AOF.lesson = (id) => AOF.LESSONS.find((l) => l.id === id) || null;
