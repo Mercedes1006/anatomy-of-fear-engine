@@ -94,14 +94,39 @@
       const on = document.body.classList.toggle('focus'); focusBtn.setAttribute('aria-pressed', String(on)); focusBtn.textContent = on ? 'Leave focus mode' : 'Focus mode'; ta.focus();
     } }, document.body.classList.contains('focus') ? 'Leave focus mode' : 'Focus mode');
 
+    const telem = h('div', { class: 'ms-telemetry noprint', 'aria-live': 'polite' });
+    const updateTelem = AOF.debounce(() => {
+      if (!AOF.Microscope) return;
+      const txt = ta.value || '';
+      if (!txt.trim()) { telem.textContent = ''; return; }
+      const r = AOF.Microscope.analyze(txt, { repo: R, pid });
+      UI.put(telem,
+        h('span', { class: 'badge b-canon' }, 'Tension ' + r.scores.overall + '%'),
+        h('span', { class: 'hint' }, 'Avg ' + r.rhythm.avgLen + 'w/sent (±' + r.rhythm.rhythmStd + 'w)'),
+        h('span', { class: 'hint' }, 'Senses ' + r.senses.activeChannels + '/5'),
+        h('span', { class: 'hint' }, 'Filters ' + r.hits.filter.length + ' · Tells ' + r.hits.tell.length));
+    }, 350);
+    ta.addEventListener('input', updateTelem);
+    updateTelem();
+
+    const selectedOrAll = () => {
+      const s0 = ta.selectionStart, s1 = ta.selectionEnd;
+      if (typeof s0 === 'number' && typeof s1 === 'number' && s1 > s0) return ta.value.slice(s0, s1);
+      return ta.value;
+    };
+
     return h('section', { class: 'meditor', 'aria-label': 'Scene editor' },
       h('div', { class: 'row wrap mshead' },
         h('h2', null, scene.title),
         h('button', { type: 'button', onclick: async () => { flush(); const t = await ask('Rename scene', 'Title', scene.title); if (t != null) run(() => M.rename(R, 'scenes', scene.id, t)); } }, 'Rename'),
         focusBtn),
       h('div', { class: 'row wrap' }, status, ' · ', words),
-      ta, V.lexSidebar((t) => V.insertAtCursor(ta, t)),
+      ta,
+      telem,
+      V.lexSidebar((t) => V.insertAtCursor(ta, t)),
       h('div', { class: 'row wrap noprint' },
+        h('button', { type: 'button', class: 'primary', onclick: () => { flush(); V.microscopeOpen && V.microscopeOpen(pid, scene.id, selectedOrAll()); } }, 'Microscope X-Ray'),
+        h('button', { type: 'button', onclick: () => { flush(); V.mutateOpen && V.mutateOpen(pid, scene.id, selectedOrAll()); } }, 'Mutate Prose'),
         h('button', { type: 'button', onclick: async () => {
           flush(); const l = await ask('Save a revision', 'Label (optional)', 'Draft ' + (M.revisions(R, scene.id).filter((r) => !r.auto).length + 1));
           if (l != null) run(() => M.saveRevision(R, scene.id, l, false), 'Revision saved.');

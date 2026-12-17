@@ -23,17 +23,17 @@
 
   // Bigger tools still to come: shown as plain text, never as buttons that do nothing.
   const LATER = [
-    ['Prose Mutation Chamber', 'automated stylistic rewriting and syntactic tension experiments (Version 3)'],
-    ['Narrative Microscope', 'sentence-level pacing, rhythm, and sensory density diagnostics on your draft prose (Version 3)']
+    ['Procedural Horror Soundscape Mixer & Writing Sanctuary', 'layerable offline rain, fluorescent hum, reliquary drone, clock escapement, and sprint timer (Version 3 · Phase 3)'],
+    ['Offline Service Worker & Visual Scene Corkboard', 'full airplane-mode PWA cache, submission exports, and drag-and-drop scene plotting board (Version 3 · Phases 4–5)']
   ];
   const lexGo = (lib) => () => V.lexPreset && V.lexPreset({ library: lib });
 
   // What each mode holds right now, and what is still to come. Kept honest per batch.
   const MODE_NOW = {
-    apprentice: 'Live in v2.0: Story Construction (with skip-safe logic, Turn-the-Knife probes, and subgenre deep-dives), Pass 2 Guided Forge (6 horror interrogation drills + Cast Auto-Seeder), Story Anatomy Workbench, and Lessons.',
-    experimentalist: 'Live in v2.0: What-If Branching Lab (1-click horror forks, side-by-side Diff & Selective Merge), Wildcards (10 kinds + lock/reroll/combine), Epistemic Suspense & Dread Curve, and Dramatic Collision Synthesizer.',
-    author: 'Live in v2.0: Manuscript Studio (canon-linked auto-seeded 7-scene outlines, autosave, revisions, focus mode), Story Bible (Diegetic vs. Craft filter, Canon Lock, SVG Relationship Web), 6-Rule Horror Audit, Delta Snapshots, and Obsidian/Pitch Dossier exports.',
-    collaborator: 'Live in v2.0: 3-tier zero-cost AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge with Spoiler-Safe Scene Packs, or Browser-Only BYOK / Local Ollama), plus 16 kinds of Fragments at six help levels. Nothing in this app charges you.'
+    apprentice: 'Live in v3.0: Story Construction (107 questions + Turn-the-Knife probes), Pass 2 Guided Forge, Horror Anatomy, Narrative Microscope prose coaching, and Lessons.',
+    experimentalist: 'Live in v3.0: Prose Mutation Chamber (6 horror rewriting lenses + A/B word diff + lens chaining), What-If Branching Lab, Wildcards, and Epistemic Suspense & Dread Curve.',
+    author: 'Live in v3.0: Manuscript Studio (live Prose Telemetry strip, 1-click Microscope X-Ray & Mutation Chamber handoff, safe revisions, focus mode), Story Bible with Canon Lock, 6-Rule Audit, and Obsidian/Pitch Dossiers.',
+    collaborator: 'Live in v3.0: 3-tier $0 AI Bridge (100% Offline, Free Copy-Paste Prompt Bridge with Spoiler-Safe Scene & Mutation Packs, or Browser-Only BYOK / Local Ollama), plus 16 kinds of Fragments.'
   };
 
   // ---------- home ----------
@@ -41,7 +41,7 @@
     const last = app().appstate.lastProjectId && app().repo.get('projects', app().appstate.lastProjectId);
     const usable = last && !last.deletedAt ? last : null;
     UI.put(main, 
-      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v2.0'),
+      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v3.0'),
       h('h1', null, 'What would you like to work on?'),
       h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type.'),
       h('div', { class: 'intents' },
@@ -49,6 +49,8 @@
         usable
           ? h('a', { class: 'intent', href: '#project-' + usable.id }, h('strong', null, 'Continue: ' + usable.title), h('span', null, 'Last changed ' + AOF.formatDate(usable.updatedAt)))
           : h('a', { class: 'intent', href: '#projects' }, h('strong', null, 'Continue my manuscript'), h('span', null, projects().length ? 'Open one of your projects.' : 'No projects yet. Start one first.')),
+        usable ? h('a', { class: 'intent', href: '#microscope-' + usable.id }, h('strong', null, 'Inspect prose under Microscope'), h('span', null, 'Rhythm heartbeat SVG, 5-sense radar, filter-word X-Ray, and Canon leak scanner.')) : null,
+        usable ? h('a', { class: 'intent', href: '#mutate-' + usable.id }, h('strong', null, 'Mutate prose in Chamber'), h('span', null, '6 horror rewriting lenses, word-level diff, lens chaining, and safe revisions.')) : null,
         h('a', { class: 'intent', href: usable ? '#build-' + usable.id : '#new' }, h('strong', null, 'Help me develop an idea'), h('span', null, usable ? 'Answer guided questions for “' + usable.title + '”.' : 'Start a story, then answer guided questions about it.')),
         usable ? h('a', { class: 'intent', href: '#forge-' + usable.id }, h('strong', null, 'Enter Guided Forge (Pass 2)'), h('span', null, '6 horror interrogation drills, Cast Auto-Seeder, and Readiness Score for “' + usable.title + '”.')) : null,
         usable ? h('a', { class: 'intent', href: '#suspense-' + usable.id }, h('strong', null, 'Map Dread & Suspense'), h('span', null, 'Epistemic Gaslight Matrix, 7-Beat Dread Curve, and 1-click scene generation.')) : null,

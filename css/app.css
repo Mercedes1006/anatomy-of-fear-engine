@@ -265,3 +265,22 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 .readiness-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
 .rbar{height:6px;background:var(--bg);border:1px solid var(--rule);margin-top:6px;overflow:hidden}
 .rbar>span{display:block;height:100%;background:var(--ox)}
+
+/* v3.0 Narrative Microscope & Prose Mutation Chamber */
+.ms-telemetry{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 12px;margin:8px 0 12px;border:1px solid var(--rule);border-left:3px solid var(--ox);background:var(--panel)}
+.xray-prose{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;line-height:1.85;white-space:pre-wrap;font-size:1.05rem;margin-top:8px}
+.xray-prose mark{color:inherit;padding:1px 4px;border-radius:2px;cursor:pointer;border-bottom:2px solid transparent}
+.xr-filter{background:color-mix(in srgb,var(--warn) 22%,transparent);border-bottom-color:var(--warn)!important}
+.xr-tell{background:color-mix(in srgb,var(--bad) 24%,transparent);border-bottom-color:var(--bad)!important}
+.xr-weak{background:color-mix(in srgb,var(--ox) 22%,transparent);border-bottom-color:var(--ox)!important}
+.xr-passive{background:color-mix(in srgb,var(--muted) 22%,transparent);border-bottom-color:var(--muted)!important}
+.xr-echo{background:color-mix(in srgb,var(--ok) 20%,transparent);border-bottom-color:var(--ok)!important}
+.xr-dot{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid var(--rule)}
+.sense-row{margin:0 0 12px}
+.lens-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.lens-card{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;padding:12px 14px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:2px;transition:border-color .15s,box-shadow .15s}
+.lens-card:hover{border-color:var(--ox)}
+.lens-card.on{border-color:var(--ox);box-shadow:inset 4px 0 0 var(--ox);background:color-mix(in srgb,var(--ox) 8%,var(--panel))}
+.diff-box{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;line-height:1.8;white-space:pre-wrap;font-size:1.04rem}
+.diff-del{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad);text-decoration:line-through;padding:0 3px;border-radius:2px}
+.diff-ins{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);text-decoration:none;font-weight:600;padding:0 3px;border-radius:2px;border-bottom:1px solid var(--ok)}

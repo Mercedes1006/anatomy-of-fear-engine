@@ -113,10 +113,10 @@
 
   // ---------- router ----------
   const TITLES = { home: 'Home', projects: 'Projects', new: 'New project', preferences: 'Preferences', storage: 'Storage', recycle: 'Recycle bin', backup: 'Backups', lexicon: 'Lexicon', lessons: 'Lessons', sample: 'Sample story' };
-  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'suspense', 'wild', 'write', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
+  const PARAM_VIEWS = ['project', 'build', 'forge', 'anatomy', 'suspense', 'wild', 'write', 'microscope', 'mutate', 'frag', 'bible', 'cast', 'character', 'bonds', 'versions', 'checks', 'dossier'];
   function parse() {
     const raw = (location.hash || '').replace(/^#/, '');
-    const m = raw.match(/^(project|build|forge|anatomy|suspense|wild|write|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
+    const m = raw.match(/^(project|build|forge|anatomy|suspense|wild|write|microscope|mutate|frag|bible|cast|character|bonds|versions|checks|dossier)-(.+)$/);
     if (m) return { name: m[1], param: m[2] };
     const w = raw.match(/^word-(.+)$/);
     if (w) return { name: 'word', param: w[1] };
