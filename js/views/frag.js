@@ -23,22 +23,98 @@
     ta.dispatchEvent(new Event('input')); ta.focus();
   }
 
+  // Flexible alternate frames so Level 1 Fill-in-the-Blanks is never stuck in one rigid mad-lib skeleton
+  const ALT_FRAMES = {
+    'opening-line': [
+      { label: 'Quiet Routine Broken', template: 'Every shift, ___ ___, until ___.', hints: ['who or what (e.g., Mara)', 'the calm routine', 'the first small wrong detail'] },
+      { label: 'Unspoken Rule', template: 'Nobody in ___ talks about ___, even when ___.', hints: ['place or room', 'the forbidden detail', 'what forces it into view'] },
+      { label: 'Direct Confession', template: 'I knew ___ was wrong the moment ___.', hints: ['person, rule, or place', 'the concrete sensory trigger'] }
+    ],
+    'opening-paragraph': [
+      { label: 'Polite Institution', template: 'At ___, the rule is simple: ___. Everyone smiles about it, right up until ___.', hints: ['facility / place', 'the routine rule', 'the disturbing crack'] },
+      { label: 'Intimate Unease', template: '___ still smells faintly of ___. When ___ walked in, nobody looked up.', hints: ['room or setting', 'a layered smell', 'character name'] }
+    ],
+    'setting': [
+      { label: 'Evidence of Use', template: 'Inside ___, the air carried ___. Someone had tried to hide ___, yet ___ remained.', hints: ['room name', 'smell or temperature', 'what was scrubbed/concealed', 'the lingering clue'] },
+      { label: 'Clinical Stillness', template: 'The light in ___ made ___ look ___. Only the sound of ___ broke the quiet.', hints: ['room name', 'an object or surface', 'an unsettling visual detail', 'a small background sound'] }
+    ],
+    'dialogue': [
+      { label: 'Polite Evasion', template: '“___?” ___ asked. ___ did not look up from ___. “___.”', hints: ['the uncomfortable question', 'questioner', 'responder', 'an ordinary object/task', 'a calm deflection'] },
+      { label: 'Threat Masked as Care', template: '“You seem tired, ___,” ___ said gently, setting ___ on the table. “We only want ___.”', hints: ['listener name', 'authority figure', 'charged object', 'the polite euphemism'] }
+    ]
+  };
+
+  function storyQuickChips(pid) {
+    const R = repo(), S = AOF.Story;
+    const bid = S ? S.activeBranch(R, pid) : 'main';
+    const out = [];
+    if (S) {
+      S.inBranch(R, 'characters', pid, bid).slice(0, 6).forEach((c) => out.push({ label: c.name, tag: 'Cast' }));
+    }
+    const fg = AOF.Forge ? AOF.Forge.get(R, pid, bid) : null;
+    if (fg && fg.floorplan && Array.isArray(fg.floorplan.rooms)) {
+      fg.floorplan.rooms.slice(0, 6).forEach((r) => out.push({ label: r.name, tag: 'Room' }));
+    }
+    if (fg && Array.isArray(fg.motifs)) {
+      fg.motifs.slice(0, 5).forEach((m) => out.push({ label: m.term.toLowerCase(), tag: 'Motif' }));
+    }
+    if (fg && fg.threatAutopsy && fg.threatAutopsy.euphemism) {
+      out.push({ label: fg.threatAutopsy.euphemism.slice(0, 48), tag: 'Euphemism' });
+    }
+    if (fg && fg.anatomy && fg.anatomy.sensorySmell) {
+      out.push({ label: fg.anatomy.sensorySmell.slice(0, 48), tag: 'Smell' });
+    }
+    return out;
+  }
+
   // ---------- assistance levels ----------
   function levelBody(pid, sc, s, draftTa) {
     if (s.level === 1) {
-      const parts = sc.blank.template.split('___');
-      const inputs = sc.blank.hints.map((hint) => h('input', { type: 'text', placeholder: hint, 'aria-label': hint, class: 'blank' }));
-      const line = []; parts.forEach((p, i) => { line.push(p); if (inputs[i]) line.push(inputs[i]); });
-      return h('div', null, h('p', { class: 'hint' }, 'Fill each gap with your own words. The hint under each gap says what kind of thing goes there.'),
-        h('p', { class: 'blankline' }, line),
-        h('button', { type: 'button', onclick: () => {
-          let out = ''; parts.forEach((p, i) => { out += p; if (inputs[i]) out += inputs[i].value.trim() || '___'; });
-          insertAtCursor(draftTa, out); s.used = 'scaffold';
-        } }, 'Put it into my draft'));
+      const frames = [{ label: 'Classic Frame', template: sc.blank.template, hints: sc.blank.hints }].concat(ALT_FRAMES[sc.id] || []);
+      s.frameIdx = s.frameIdx || {};
+      const fIdx = (s.frameIdx[sc.id] || 0) % frames.length;
+      const activeFrame = frames[fIdx];
+      const parts = activeFrame.template.split('___');
+      let focusedInp = null;
+      const inputs = activeFrame.hints.map((hint, idx) => {
+        const inp = h('input', { type: 'text', placeholder: hint, 'aria-label': hint, class: 'blank' });
+        inp.addEventListener('focus', () => { focusedInp = inp; });
+        if (idx === 0) focusedInp = inp;
+        return inp;
+      });
+      const line = [];
+      parts.forEach((p, i) => {
+        if (p) line.push(h('span', { class: 'blank-text' }, p));
+        if (inputs[i]) line.push(inputs[i]);
+      });
+
+      const storyChips = storyQuickChips(pid);
+      const assemble = () => {
+        let out = '';
+        parts.forEach((p, i) => { out += p; if (inputs[i]) out += inputs[i].value.trim() || '(' + activeFrame.hints[i] + ')'; });
+        return out.replace(/\s+([,.;:?!])/g, '$1').replace(/(^|[.?!]\s+)([a-z])/g, (_, a, b) => a + b.toUpperCase());
+      };
+
+      return h('div', null,
+        h('div', { class: 'row wrap', style: 'justify-content:space-between;margin-bottom:8px' },
+          h('span', { class: 'hint' }, 'Pick a sentence rhythm that fits your scene, or tap your own Cast / Rooms / Motifs below to drop them straight into any blank.'),
+          frames.length > 1 ? h('div', { class: 'row wrap' }, frames.map((fr, idx) =>
+            h('button', { type: 'button', class: 'chip' + (idx === fIdx ? ' on' : ''), style: 'min-height:32px;padding:2px 10px;font-size:.82rem', onclick: () => { s.frameIdx[sc.id] = idx; app().rerender(); } }, fr.label))) : null),
+        h('div', { class: 'blankline' }, line),
+        storyChips.length ? h('div', { style: 'margin:10px 0' },
+          h('div', { class: 'hint', style: 'margin-bottom:4px' }, 'Your Story Elements (click a blank, then tap to fill):'),
+          h('div', { class: 'chips' }, storyChips.map((ch) => h('button', { type: 'button', class: 'chip', style: 'min-height:32px;padding:3px 9px;font-size:.84rem', onclick: () => {
+            if (focusedInp) { focusedInp.value = ch.label; focusedInp.focus(); }
+          } }, ch.label, ' ', h('span', { class: 'hint', style: 'font-size:.75rem' }, '· ' + ch.tag))))) : null,
+        h('div', { class: 'row wrap', style: 'margin-top:8px' },
+          h('button', { type: 'button', class: 'primary', onclick: () => { insertAtCursor(draftTa, assemble()); s.used = 'scaffold'; } }, 'Add to my draft'),
+          V.mutateOpen ? h('button', { type: 'button', onclick: () => V.mutateOpen(pid, '', assemble(), 'strip') }, 'Smooth & Polish in Mutation Chamber →') : null));
     }
     if (s.level === 2) {
+      const storyChips = storyQuickChips(pid);
       return h('div', null,
-        h('p', { class: 'hint' }, 'Tap a word or a starter to add it to your draft where the cursor is. These are suggestions, not a script.'),
+        h('p', { class: 'hint' }, 'Tap any word, starter, or element from your own Story Bible to drop it at the cursor.'),
+        storyChips.length ? h('div', null, h('p', null, h('strong', null, 'From your story')), h('div', { class: 'chips' }, storyChips.map((ch) => h('button', { type: 'button', class: 'chip', onclick: () => { insertAtCursor(draftTa, ch.label); s.used = 'scaffold'; } }, ch.label + ' (' + ch.tag + ')')))) : null,
         h('p', null, h('strong', null, 'Word bank')), h('div', { class: 'chips' }, sc.bank.map((w) => h('button', { type: 'button', class: 'chip', onclick: () => { insertAtCursor(draftTa, w); s.used = 'scaffold'; } }, w))),
         h('p', null, h('strong', null, 'Sentence starters')), h('div', { class: 'chips' }, sc.starters.map((w) => h('button', { type: 'button', class: 'chip', onclick: () => { insertAtCursor(draftTa, w); s.used = 'scaffold'; } }, w))));
     }

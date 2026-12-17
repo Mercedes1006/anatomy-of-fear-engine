@@ -80,11 +80,41 @@
       .map((f) => f.statement);
   };
 
+  // Story-aware helper: pull real cast, rooms, motifs, and threat/institution from the active project
+  // so wildcards feel written FOR your story instead of random Victorian mad-libs.
+  function storyPools(repo, pid, tags) {
+    const bid = S.activeBranch(repo, pid);
+    const chars = S.inBranch(repo, 'characters', pid, bid).map((c) => c.name).filter(Boolean);
+    const rels = S.inBranch(repo, 'relationships', pid, bid).map((r) => {
+      const a = repo.get('characters', r.a), b = repo.get('characters', r.b);
+      return a && b && !a.deletedAt && !b.deletedAt ? a.name + ' and ' + b.name : null;
+    }).filter(Boolean);
+    if (!rels.length && chars.length >= 2) rels.push(chars[0] + ' and ' + chars[1]);
+
+    const fg = AOF.Forge ? AOF.Forge.get(repo, pid, bid) : null;
+    const rooms = (fg && fg.floorplan && Array.isArray(fg.floorplan.rooms))
+      ? fg.floorplan.rooms.map((r) => r.name).filter(Boolean).map((n) => /^(the|a|an)\s/i.test(n) ? n : 'the ' + n)
+      : [];
+    const motifs = (fg && Array.isArray(fg.motifs))
+      ? fg.motifs.map((m) => m.term).filter(Boolean).map((n) => /^(the|a|an)\s/i.test(n) ? n : 'the ' + n.toLowerCase())
+      : [];
+    const insts = [];
+    if (fg && fg.threatAutopsy && fg.threatAutopsy.name) insts.push(fg.threatAutopsy.name);
+    if (fg && fg.anatomy && fg.anatomy.surfaceMask) insts.push(fg.anatomy.surfaceMask.slice(0, 65));
+
+    // Genre-aware filter: suppress monastic/Victorian fallbacks unless story is religious or historical
+    const allowMonastic = tags.has('genre:religious') || tags.has('genre:historical') || tags.has('genre:gothic');
+    return { roles: chars, relationships: rels, places: rooms, objects: motifs, institutions: insts, allowMonastic };
+  }
+
+  const MONASTIC_RE = /\b(novice|abbess|convent|seminary|compline|sacristy|hymnal|communion|baptismal|ossuary|reliquary|parish|clergy|choir child|refectory|bell tower|chapel|vestry|monastic)\b/i;
+
   function context(repo, pid, opts) {
     const tags = AOF.Q ? AOF.Q.tagsFor(repo, pid) : new Set();
     const q = opts.questionId && AOF.Q ? AOF.Q.get(opts.questionId) : null;
+    const sp = storyPools(repo, pid, tags);
     return {
-      tags, q,
+      tags, q, story: sp,
       option: q ? (q.options || []).map((o) => o.label) : [],
       cabinet: W.ownMaterial(repo, pid).map((m) => m.text),
       expectation: W.softExpectations(repo, pid)
@@ -95,7 +125,21 @@
     if (pool === 'option' || pool === 'cabinet') return ctx[pool] || [];
     if (pool === 'expectation') return (ctx.expectation || []).concat((W.POOLS.expectations || []).map(itemText));
     if (pool === 'hist') return W.HISTORY;
-    return (W.POOLS[pool] || []).filter((it) => itemMin(it) <= intensity);
+
+    // Prefer the author's own story elements (cast, rooms, motifs, institution) strongly when present!
+    const own = (ctx.story && ctx.story[pool]) || [];
+    let base = (W.POOLS[pool] || []).filter((it) => itemMin(it) <= intensity);
+    if (ctx.story && !ctx.story.allowMonastic) {
+      const modern = base.filter((it) => !MONASTIC_RE.test(itemText(it)));
+      if (modern.length >= 4) base = modern;
+    }
+    if (own.length) {
+      // Weight story elements 4x so 80%+ of draws use YOUR real characters, rooms, and motifs
+      const weighted = [];
+      for (let k = 0; k < 4; k++) weighted.push(...own);
+      return weighted.concat(base.slice(0, Math.max(3, own.length)));
+    }
+    return base;
   }
 
   function usable(t, ctx, intensity) {
@@ -104,9 +148,9 @@
     if (t.when && !(AOF.Q && AOF.Q.passes(t.when, ctx.tags))) return false;
     for (const s of slotNames(t.text)) {
       const p = poolOf(s);
-      const n = poolItems(p, ctx, intensity).length;
+      const unique = new Set(poolItems(p, ctx, intensity).map(itemText));
       const need = slotNames(t.text).filter((x) => poolOf(x) === p).length;
-      if (n < need) return false;
+      if (unique.size < need) return false;
     }
     return true;
   }
@@ -133,9 +177,18 @@
     return { slots, hist };
   }
 
+  // Grammar & fluency cleaner: eliminates awkward mad-lib collisions ("the a room", "a ordinary", "object a key", trailing double punctuation).
   W.render = function (text, slots) {
-    let out = String(text).replace(/\{([a-zA-Z]+(?:#\d)?)\}/g, (m, s) => (slots[s] != null ? slots[s] : m));
-    out = out.replace(/(^|[.?!]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    let out = String(text).replace(/\{([a-zA-Z]+(?:#\d)?)\}/g, (m, s) => (slots[s] != null ? String(slots[s]).replace(/[.]+$/, '') : m));
+    out = out
+      .replace(/\b(the)\s+(the|a|an)\s+/gi, '$2 ')
+      .replace(/\bthe object\s+(a|an|the)\s+/gi, '$1 ')
+      .replace(/\bin\s+the\s+(the|a|an)\s+/gi, 'in $1 ')
+      .replace(/\ba\s+([aeiou][a-z]+)/gi, (_, w) => (/^(uni|use|one|eu)/i.test(w) ? 'a ' : 'an ') + w)
+      .replace(/\ban\s+([bcdfghjklmnpqrstvwxyz][a-z]+)/gi, (_, w) => (/^(honest|hour|heir)/i.test(w) ? 'an ' : 'a ') + w)
+      .replace(/\s+([,.;:?!])/g, '$1')
+      .replace(/([?!.])\./g, '$1')
+      .replace(/(^|[.?!]\s+)([a-z])/g, (m, a, b) => a + b.toUpperCase());
     return out;
   };
 

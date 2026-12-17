@@ -36,7 +36,7 @@
     const last = app().appstate.lastProjectId && app().repo.get('projects', app().appstate.lastProjectId);
     const usable = last && !last.deletedAt ? last : null;
     UI.put(main, 
-      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v4.0'),
+      h('p', { class: 'specimen' }, 'An interactive laboratory of horror literature · Engine v5.0'),
       h('h1', null, 'What would you like to work on?'),
       h('p', { class: 'lede' }, 'Start a story, or pick up where you left off. Your work saves as you type—even offline.'),
       h('div', { class: 'intents' },
@@ -46,6 +46,7 @@
           : h('a', { class: 'intent', href: '#projects' }, h('strong', null, 'Continue my manuscript'), h('span', null, projects().length ? 'Open one of your projects.' : 'No projects yet. Start one first.')),
         usable ? h('a', { class: 'intent', href: '#craftlab-' + usable.id }, h('strong', null, 'Open Craft Lab'), h('span', null, 'Threat Autopsy & Over-Exposure Meter, Motif Echo Map, and Dialogue Dissector.')) : null,
         usable ? h('a', { class: 'intent', href: '#setting-' + usable.id }, h('strong', null, 'Sketch Setting & Trap Map'), h('span', null, 'Interactive SVG floorplan, locked chokepoints, and Light & Isolation Decay Curve.')) : null,
+        usable ? h('a', { class: 'intent', href: '#beta-' + usable.id }, h('strong', null, 'Full-Book Dread & Beta Studio'), h('span', null, 'Planned vs. Drafted Dread Overlay, standalone Beta-Reader .html, and margin feedback.')) : null,
         usable ? h('a', { class: 'intent', href: '#corkboard-' + usable.id }, h('strong', null, 'Visual Corkboard & Timeline'), h('span', null, 'Drag-and-drop scene cards with dread ribbons and Chronology vs. Reader Discovery.')) : null,
         usable ? h('a', { class: 'intent', href: '#microscope-' + usable.id }, h('strong', null, 'Inspect prose under Microscope'), h('span', null, 'Rhythm heartbeat SVG, 5-sense radar, filter-word X-Ray, and Canon leak scanner.')) : null,
         usable ? h('a', { class: 'intent', href: '#mutate-' + usable.id }, h('strong', null, 'Mutate prose in Chamber'), h('span', null, '6 horror rewriting lenses, word-level diff, lens chaining, and safe revisions.')) : null,
@@ -376,14 +377,9 @@
     const paste = h('textarea', { rows: 5, id: 'bk-paste', placeholder: 'Or paste the contents of a backup file here.' });
     const out = h('div', { 'aria-live': 'polite' });
 
-    async function read() {
+    function showPreview(res) {
       out.replaceChildren();
-      let text = paste.value.trim();
-      if (!text && file.files && file.files[0]) text = await file.files[0].text();
-      if (!text) { out.append(h('p', { class: 'hint' }, 'Choose a backup file or paste its contents first.')); return; }
-      const res = AOF.readBackup(text);
       if (!res.ok) { out.append(h('div', { class: 'banner bad' }, res.error)); return; }
-      const pv = res.preview;
       const diffs = AOF.diffBackup ? AOF.diffBackup(a.repo, res.backup) : [];
       const badgeFor = (st) => st === 'local-newer' ? ['b-unresolved', 'LOCAL IS NEWER ⚠']
         : st === 'backup-newer' ? ['b-canon', 'BACKUP IS NEWER']
@@ -410,6 +406,14 @@
           h('button', { type: 'button', onclick: () => apply(res.backup, 'replace') }, 'Replace matching projects')),
         h('p', { class: 'hint' }, 'Add as copies never changes anything you have now. Replace brings back each project exactly as it was in the file; your current version goes to the recycle bin first.')));
     }
+
+    async function read() {
+      out.replaceChildren();
+      let text = paste.value.trim();
+      if (!text && file.files && file.files[0]) text = await file.files[0].text();
+      if (!text) { out.append(h('p', { class: 'hint' }, 'Choose a backup file or paste its contents first.')); return; }
+      showPreview(AOF.readBackup(text));
+    }
     async function apply(backup, mode) {
       try {
         const r = await AOF.applyBackup(a.repo, backup, mode);
@@ -417,15 +421,48 @@
         location.hash = '#projects';
       } catch (e) { out.replaceChildren(h('div', { class: 'banner bad' }, 'The restore stopped part way. ' + e.message + ' Anything already restored stays; you can run it again.')); }
     }
+
+    // Optional $0 Private GitHub Gist Cross-Device Sync
+    const scfg = AOF.Sync ? AOF.Sync.load() : { token: '', gistId: '', lastSyncAt: null };
+    const ghTok = h('input', { type: 'password', value: scfg.token || '', placeholder: 'GitHub Personal Access Token (gist scope only — stored strictly in this browser)' });
+    const ghGist = h('input', { type: 'text', value: scfg.gistId || '', placeholder: 'Leave blank on first push to create a new private Gist automatically' });
+    const syncStatus = h('p', { class: 'hint', 'aria-live': 'polite' }, scfg.lastSyncAt ? 'Last Gist sync: ' + AOF.formatDate(scfg.lastSyncAt) + (scfg.gistId ? ' · Gist ID: ' + scfg.gistId : '') : 'Not synced yet.');
+    const saveSyncCfg = () => AOF.Sync && AOF.Sync.save({ token: ghTok.value.trim(), gistId: ghGist.value.trim() });
+
     const noSnaps = h('input', { type: 'checkbox', id: 'bk-nosnaps' });
-    UI.put(main, h('h1', null, 'Backups'),
-      h('p', { class: 'lede' }, 'A backup is a single SHA-256 verified file holding your projects. Keep one somewhere safe, and use it to move work between devices.'),
-      h('h2', null, 'Make a backup'),
+    UI.put(main, h('h1', null, 'Backups & Cross-Device Sync'),
+      h('p', { class: 'lede' }, 'A backup is a single SHA-256 verified file holding your projects. Export files manually or sync directly between desktop and iPad via a free private GitHub Gist.'),
+      h('h2', null, 'Make a local backup file'),
       h('p', null, 'Last full backup: ' + (a.appstate.lastBackupAt ? AOF.formatDate(a.appstate.lastBackupAt) : 'never') + '.'),
       h('label', { class: 'check' }, noSnaps, ' Exclude snapshot history (produces a much smaller backup file)'),
       h('div', { class: 'row', style: 'margin-bottom:12px' }, h('button', { type: 'button', class: 'primary', onclick: () => a.exportBackup({ kind: 'all', excludeSnapshots: noSnaps.checked }) }, 'Back up everything')),
       list.length ? h('div', { class: 'row', style: 'margin-bottom:24px' }, pick, h('button', { type: 'button', onclick: () => a.exportBackup({ kind: 'project', projectId: pick.value, excludeSnapshots: noSnaps.checked }) }, 'Back up this project')) : null,
-      h('h2', null, 'Restore from a backup'),
+      AOF.Sync ? h('section', { class: 'qcard', style: 'margin:24px 0' },
+        h('h2', { style: 'margin-top:0' }, 'Optional $0 Private GitHub Gist Sync (Desktop ↔ iPad)'),
+        h('p', { class: 'hint' }, 'Create a classic GitHub token with ONLY the “gist” checkbox enabled. Your token stays strictly in this browser’s localStorage and talks directly to GitHub—zero third-party servers.'),
+        h('div', { class: 'field' }, h('label', null, 'GitHub Token (gist scope)'), ghTok),
+        h('div', { class: 'field' }, h('label', null, 'Private Gist ID (copy this ID to your other device to link them)'), ghGist),
+        syncStatus,
+        h('div', { class: 'row wrap' },
+          h('button', { type: 'button', onclick: () => { saveSyncCfg(); UI.toast('Sync credentials saved in this browser.'); } }, 'Save Credentials'),
+          h('button', { type: 'button', class: 'primary', onclick: async () => {
+            saveSyncCfg(); syncStatus.textContent = 'Pushing backup to your private Gist…';
+            try {
+              const r = await AOF.Sync.push(a.repo, { excludeSnapshots: true });
+              ghGist.value = r.gistId;
+              syncStatus.textContent = 'Pushed ' + r.bytes.toLocaleString() + ' B at ' + AOF.formatDate(r.updatedAt) + ' · Gist ID: ' + r.gistId;
+              UI.toast('Synced to private GitHub Gist!');
+            } catch (e) { syncStatus.textContent = e.message; UI.toast(e.message); }
+          } }, 'Push to Private Gist'),
+          h('button', { type: 'button', onclick: async () => {
+            saveSyncCfg(); syncStatus.textContent = 'Fetching backup from your private Gist…';
+            try {
+              const res = await AOF.Sync.pull();
+              syncStatus.textContent = 'Fetched cleanly—review the Diff-Before-Restore preview below!';
+              showPreview(res);
+            } catch (e) { syncStatus.textContent = e.message; UI.toast(e.message); }
+          } }, 'Pull & Diff from Private Gist'))) : null,
+      h('h2', null, 'Restore from a backup file'),
       h('div', { class: 'field' }, h('label', { for: 'bk-file' }, 'Backup file'), file),
       h('div', { class: 'field' }, paste),
       h('button', { type: 'button', onclick: read }, 'Check the backup'),

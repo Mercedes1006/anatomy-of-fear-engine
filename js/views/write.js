@@ -202,11 +202,15 @@
     const canonFacts = AOF.Story ? AOF.Story.inBranch(R, 'facts', pid, bid).filter((f) => f.status === 'canon' && !AOF.Story.isCraftFact(f)).slice(0, 8) : [];
     const fg = AOF.Forge ? AOF.Forge.get(R, pid, bid) : null;
     const beats = (fg && Array.isArray(fg.beats) && fg.beats.length) ? fg.beats : [];
+    const sceneBetaNotes = (fg && Array.isArray(fg.betaNotes)) ? fg.betaNotes.filter((n) => !n.resolved && n.sceneId === scene.id) : [];
     const canonPin = h('details', { class: 'canon-pin noprint' },
-      h('summary', null, 'Pinned Scene Canon & Dread Reminders (' + canonFacts.length + ' locked facts' + (beats.length ? ' · ' + beats.length + ' dread beats' : '') + ')'),
+      h('summary', null, 'Pinned Scene Canon, Dread & Beta Notes (' + canonFacts.length + ' canon' + (beats.length ? ' · ' + beats.length + ' beats' : '') + (sceneBetaNotes.length ? ' · ' + sceneBetaNotes.length + ' beta note' + (sceneBetaNotes.length === 1 ? '' : 's') : '') + ')'),
       h('div', { class: 'row wrap', style: 'margin:8px 0' },
         scene.pov ? h('span', { class: 'badge' }, 'POV: ' + scene.pov) : null,
         scene.tense ? h('span', { class: 'badge' }, 'Tense: ' + scene.tense) : null),
+      sceneBetaNotes.length ? h('div', { style: 'margin-bottom:10px' },
+        h('strong', null, 'Open Beta Reader Margin Notes for This Scene:'),
+        h('ul', { class: 'hist' }, sceneBetaNotes.map((n) => h('li', null, h('span', { class: 'badge b-unresolved' }, String(n.tag || 'note').toUpperCase()), ' ', n.comment || n.snippet)))) : null,
       beats.length ? h('div', { style: 'margin-bottom:10px' },
         h('strong', null, 'Active 7-Beat Dread Spine:'),
         h('div', { class: 'chips', style: 'margin-top:6px' }, beats.map((b, i) => h('span', { class: 'badge' }, (i + 1) + '. ' + (b.label || b.title || 'Beat') + ' (' + (b.dread || 5) + '/10)')))) : null,
@@ -329,15 +333,29 @@
       h('details', { class: 'noprint' }, h('summary', null, 'Save, export or print the manuscript'),
         h('p', { class: 'hint' }, 'Saves every chapter and scene in order. Scene notes are not included.'),
         h('div', { class: 'row wrap' },
-          h('button', { type: 'button', class: 'primary', onclick: async () => {
+          AOF.ExportPro ? h('button', { type: 'button', class: 'primary', onclick: async () => {
+            const auth = await ask('Export Native E-Book (.epub)', 'Author name for Title Page & Apple Books / Kindle metadata', 'Author Name');
+            if (auth == null) return;
+            const ep = AOF.ExportPro.buildEpubBytes(R, pid, { author: auth || 'Author' });
+            AOF.ExportPro.downloadBinary(ep.filename, ep.bytes, ep.mime);
+            UI.toast('Downloaded ' + ep.filename + '!');
+          } }, 'E-Book (.epub)') : null,
+          AOF.ExportPro ? h('button', { type: 'button', onclick: async () => {
+            const auth = await ask('Export Microsoft Word (.docx)', 'Author name for Title Page', 'Author Name');
+            if (auth == null) return;
+            const dx = AOF.ExportPro.buildDocxBytes(R, pid, { author: auth || 'Author' });
+            AOF.ExportPro.downloadBinary(dx.filename, dx.bytes, dx.mime);
+            UI.toast('Downloaded ' + dx.filename + '!');
+          } }, 'Word Doc (.docx)') : null,
+          h('button', { type: 'button', onclick: async () => {
             const auth = await ask('Standard Manuscript Submission (.rtf)', 'Author name for title page & running header', 'Author Name');
             if (auth == null) return;
             app().saveText(M.filename(p.title, 'rtf'), M.toSubmissionRtf(R, pid, { author: auth || 'Author Name' }), 'Standard Manuscript RTF');
-          } }, 'Standard Submission (.rtf)'),
-          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'xhtml'), M.toCleanXhtml(R, pid), 'Clean ePub XHTML') }, 'ePub-Ready (.xhtml)'),
+          } }, 'Submission (.rtf)'),
+          h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'xhtml'), M.toCleanXhtml(R, pid), 'Clean ePub XHTML') }, 'Clean XHTML'),
           h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'txt'), M.assemble(R, pid, 'txt'), 'Manuscript') }, 'Plain text (.txt)'),
           h('button', { type: 'button', onclick: () => app().saveText(M.filename(p.title, 'md'), M.assemble(R, pid, 'md'), 'Manuscript') }, 'Markdown (.md)'),
-          h('button', { type: 'button', onclick: () => printManuscript(p, R, pid) }, 'Print the manuscript'))));
+          h('button', { type: 'button', onclick: () => printManuscript(p, R, pid) }, 'Print'))));
   };
 
   function printManuscript(p, R, pid) {

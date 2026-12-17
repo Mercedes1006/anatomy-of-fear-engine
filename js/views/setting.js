@@ -163,7 +163,7 @@
         svgEl('circle', { cx: rm.x - 48, cy: rm.y - 12, r: 4.5, fill: lm[2] }),
         svgEl('text', { x: rm.x + 4, y: rm.y - 6, 'text-anchor': 'middle', fill: 'var(--ink)', 'font-size': 11.5, 'font-weight': 700 }, String(rm.name || 'Room').slice(0, 16)),
         svgEl('text', { x: rm.x, y: rm.y + 12, 'text-anchor': 'middle', fill: 'var(--muted)', 'font-size': 9.5 },
-          rm.exit.toUpperCase() + ((rm.sceneIds && rm.sceneIds.length) ? ' · ' + rm.sceneIds.length + ' sc' : ''))
+          String(rm.exit || 'open').toUpperCase() + ((rm.sceneIds && rm.sceneIds.length) ? ' · ' + rm.sceneIds.length + ' sc' : ''))
       ]);
       g.addEventListener('pointerdown', (e) => {
         e.stopPropagation();

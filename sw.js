@@ -1,6 +1,6 @@
 /* Version 3.0 Phase 4: Offline-First PWA Service Worker for The Anatomy of Fear Engine.
    Pre-caches the full app shell so the GitHub Pages app opens and saves cleanly even offline. */
-const CACHE_NAME = 'aof-reliquary-v4.0.0';
+const CACHE_NAME = 'aof-reliquary-v5.0.0';
 const APP_SHELL = [
   './',
   './index.html',
@@ -19,6 +19,7 @@ const APP_SHELL = [
   './js/storage/claude-db.js',
   './js/storage/repo.js',
   './js/storage/backup.js',
+  './js/storage/sync.js',
   './js/domain/story.js',
   './js/ui.js',
   './js/views/views.js',
@@ -61,6 +62,8 @@ const APP_SHELL = [
   './js/domain/craftlab.js',
   './js/views/craftlab.js',
   './js/views/setting.js',
+  './js/domain/export-pro.js',
+  './js/views/beta.js',
   './js/app.js'
 ];
 
