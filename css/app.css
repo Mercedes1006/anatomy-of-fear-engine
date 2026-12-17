@@ -39,8 +39,10 @@ header.mast{border-bottom:1px solid var(--rule);background:linear-gradient(180de
 nav.main{display:flex;flex-wrap:wrap;gap:4px 16px;flex:1}
 nav.main a{color:var(--ink);text-decoration:none;padding:8px 2px;min-height:44px;display:inline-flex;align-items:center;border-bottom:2px solid transparent}
 nav.main a[aria-current=page]{border-bottom-color:var(--ox)}
-.savestate{font-size:.85rem;color:var(--muted);white-space:nowrap}
+.savestate{font-size:.85rem;color:var(--muted);white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .savestate.bad{color:var(--bad);white-space:normal}
+.sound-btn{min-height:32px;min-width:32px;padding:2px 6px;border:1px solid var(--rule);border-radius:999px;font-size:.9rem;line-height:1;background:transparent;color:var(--ink);justify-content:center;transition:border-color .15s,background .15s}
+.sound-btn:hover{border-color:var(--ox);background:color-mix(in srgb,var(--ox) 12%,transparent)}
 
 main{max-width:1180px;margin:0 auto;padding:28px 20px 80px}
 .banner{border:1px solid var(--rule);border-left:4px solid var(--warn);background:var(--panel);padding:12px 16px;margin:0 0 20px}

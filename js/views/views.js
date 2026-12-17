@@ -259,10 +259,24 @@
       else { aiEnd.value = 'https://openrouter.ai/api/v1/chat/completions'; aiModel.value = 'openai/gpt-4o-mini'; }
     });
 
+    // Archival Foley Sound Controls
+    const sndOn = h('input', { type: 'checkbox', checked: AOF.Sound ? AOF.Sound.isEnabled() : true });
+    const sndVol = h('input', { type: 'range', min: 15, max: 100, step: 5, value: Math.round((AOF.Sound ? AOF.Sound.volume() : 0.72) * 100), style: 'width:100%;max-width:260px' });
+    const sndVolLbl = h('span', { class: 'hint' }, sndVol.value + '%');
+    sndOn.addEventListener('change', () => { if (AOF.Sound) { AOF.Sound.setEnabled(sndOn.checked); if (sndOn.checked) AOF.Sound.click(true); } });
+    sndVol.addEventListener('input', () => { sndVolLbl.textContent = sndVol.value + '%'; if (AOF.Sound) AOF.Sound.setVolume(Number(sndVol.value) / 100); });
+    sndVol.addEventListener('change', () => { if (AOF.Sound && AOF.Sound.isEnabled()) AOF.Sound.pageFlip(true); });
+
     UI.put(main, h('h1', null, 'Preferences'),
       h('fieldset', null, h('legend', null, 'Studio atmosphere & reading theme'), radios, h('p', { class: 'hint' }, 'Choose a curated literary or clinical palette, or follow your device’s dark/light setting.')),
       h('fieldset', null, h('legend', null, 'Text size'), h('div', { class: 'row' }, size, sizeLabel)),
       status,
+      h('fieldset', { style: 'margin-top:20px' }, h('legend', null, 'Archival sound effects'),
+        h('label', { class: 'check' }, sndOn, 'Play tactile clicks and parchment page-flip sounds'),
+        h('div', { class: 'row', style: 'margin:8px 0 12px' }, h('span', { class: 'hint' }, 'Volume'), sndVol, sndVolLbl),
+        h('div', { class: 'row' },
+          h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.click(true) }, 'Test Click'),
+          h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.pageFlip(true) }, 'Test Page Flip'))),
       h('fieldset', { style: 'margin-top:20px' }, h('legend', null, 'Optional AI Bridge ($0 Developer Cost)'),
         h('p', { class: 'hint' }, 'Everything in this app works offline for free. Enable BYOK / Local Ollama only if you want a live “Run with AI” button inside Copy AI Prompt dialogs; keys stay strictly in this browser.'),
         aiModeRadios, byokWrap,

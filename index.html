@@ -47,7 +47,7 @@
       <a href="#storage">Storage</a>
       <a href="#preferences">Preferences</a>
     </nav>
-    <span class="savestate"><span id="storekind"></span> · <span id="savestate">Ready</span></span>
+    <span class="savestate"><button id="sound-toggle" type="button" class="sound-btn" aria-label="Toggle sound effects" aria-pressed="true" title="Sound effects on (click to mute)">🔊</button> <span id="storekind"></span> · <span id="savestate">Ready</span></span>
   </div>
 </header>
 <main id="main" tabindex="-1">
@@ -55,6 +55,7 @@
   <noscript><p>This page needs JavaScript to run.</p></noscript>
 </main>
 <script src="js/core.js"></script>
+<script src="js/sound.js"></script>
 <script src="js/storage/memory.js"></script>
 <script src="js/storage/indexeddb.js"></script>
 <script src="js/storage/claude-db.js"></script>

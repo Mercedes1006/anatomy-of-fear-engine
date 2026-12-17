@@ -124,10 +124,14 @@
     if (ls) return { name: 'lesson', param: ls[1] };
     return { name: AOF.VIEWS[raw] && !PARAM_VIEWS.includes(raw) ? raw : 'home', param: null };
   }
+  let lastRouteKey = null;
   function route() {
     leaveFns.forEach((f) => { try { f(); } catch (e) { console.error(e); } }); leaveFns = [];
     const main = document.getElementById('main');
     const { name, param } = parse();
+    const routeKey = name + ':' + (param || '');
+    if (route.started && routeKey !== lastRouteKey && AOF.Sound) AOF.Sound.pageFlip();
+    lastRouteKey = routeKey;
     main.replaceChildren(...banners(name));
     try { AOF.VIEWS[name](main, param); }
     catch (e) { console.error(e); main.append(h('div', { class: 'banner bad', role: 'alert' }, 'This page hit an error: ' + e.message + '. Your saved work is not affected.')); }
