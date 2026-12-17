@@ -23,8 +23,8 @@
 
   // Bigger tools still to come: shown as plain text, never as buttons that do nothing.
   const LATER = [
-    ['Procedural Horror Soundscape Mixer & Writing Sanctuary', 'layerable offline rain, fluorescent hum, reliquary drone, clock escapement, and sprint timer (Version 3 · Phase 3)'],
-    ['Offline Service Worker & Visual Scene Corkboard', 'full airplane-mode PWA cache, submission exports, and drag-and-drop scene plotting board (Version 3 · Phases 4–5)']
+    ['Offline Service Worker & Pro Submission Exports', 'full airplane-mode PWA cache, visual diff-before-restore backup preview, and standard manuscript exports (Version 3 · Phase 4)'],
+    ['Visual Scene Corkboard & Dual Timeline', 'drag-and-drop scene index cards with dread ribbons and Chronology vs. Reader Discovery timeline (Version 3 · Phase 5)']
   ];
   const lexGo = (lib) => () => V.lexPreset && V.lexPreset({ library: lib });
 
@@ -261,11 +261,13 @@
       else { aiEnd.value = 'https://openrouter.ai/api/v1/chat/completions'; aiModel.value = 'openai/gpt-4o-mini'; }
     });
 
-    // Archival Foley Sound Controls
+    // Archival Foley & Soundscape Controls
     const sndOn = h('input', { type: 'checkbox', checked: AOF.Sound ? AOF.Sound.isEnabled() : true });
+    const twOn = h('input', { type: 'checkbox', checked: AOF.Sound ? AOF.Sound.isTypewriter() : false });
     const sndVol = h('input', { type: 'range', min: 15, max: 100, step: 5, value: Math.round((AOF.Sound ? AOF.Sound.volume() : 0.72) * 100), style: 'width:100%;max-width:260px' });
     const sndVolLbl = h('span', { class: 'hint' }, sndVol.value + '%');
     sndOn.addEventListener('change', () => { if (AOF.Sound) { AOF.Sound.setEnabled(sndOn.checked); if (sndOn.checked) AOF.Sound.click(true); } });
+    twOn.addEventListener('change', () => { if (AOF.Sound) { AOF.Sound.setTypewriter(twOn.checked); if (twOn.checked) AOF.Sound.typeKey(true, true); } });
     sndVol.addEventListener('input', () => { sndVolLbl.textContent = sndVol.value + '%'; if (AOF.Sound) AOF.Sound.setVolume(Number(sndVol.value) / 100); });
     sndVol.addEventListener('change', () => { if (AOF.Sound && AOF.Sound.isEnabled()) AOF.Sound.pageFlip(true); });
 
@@ -273,12 +275,15 @@
       h('fieldset', null, h('legend', null, 'Studio atmosphere & reading theme'), radios, h('p', { class: 'hint' }, 'Choose a curated literary or clinical palette, or follow your device’s dark/light setting.')),
       h('fieldset', null, h('legend', null, 'Text size'), h('div', { class: 'row' }, size, sizeLabel)),
       status,
-      h('fieldset', { style: 'margin-top:20px' }, h('legend', null, 'Archival sound effects'),
+      h('fieldset', { style: 'margin-top:20px' }, h('legend', null, 'Archival sound effects & Procedural Soundscape'),
         h('label', { class: 'check' }, sndOn, 'Play tactile clicks and parchment page-flip sounds'),
-        h('div', { class: 'row', style: 'margin:8px 0 12px' }, h('span', { class: 'hint' }, 'Volume'), sndVol, sndVolLbl),
-        h('div', { class: 'row' },
+        h('label', { class: 'check' }, twOn, 'Play mechanical typewriter keystrokes & carriage return bell in Manuscript'),
+        h('div', { class: 'row', style: 'margin:8px 0 12px' }, h('span', { class: 'hint' }, 'Foley Volume'), sndVol, sndVolLbl),
+        h('div', { class: 'row wrap' },
+          h('button', { type: 'button', class: 'primary', onclick: () => AOF.Sound && AOF.Sound.toggleDrawer() }, 'Open Procedural Soundscape Mixer'),
           h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.click(true) }, 'Test Click'),
-          h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.pageFlip(true) }, 'Test Page Flip'))),
+          h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.pageFlip(true) }, 'Test Page Flip'),
+          h('button', { type: 'button', 'data-sound': 'none', onclick: () => AOF.Sound && AOF.Sound.bell(true) }, 'Test Sprint Bell'))),
       h('fieldset', { style: 'margin-top:20px' }, h('legend', null, 'Optional AI Bridge ($0 Developer Cost)'),
         h('p', { class: 'hint' }, 'Everything in this app works offline for free. Enable BYOK / Local Ollama only if you want a live “Run with AI” button inside Copy AI Prompt dialogs; keys stay strictly in this browser.'),
         aiModeRadios, byokWrap,

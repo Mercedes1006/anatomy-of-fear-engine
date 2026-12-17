@@ -284,3 +284,14 @@ main h1::after{content:"";display:block;width:min(220px,55%);height:1px;margin-t
 .diff-box{border:1px solid var(--rule);background:var(--panel);padding:16px 18px;line-height:1.8;white-space:pre-wrap;font-size:1.04rem}
 .diff-del{background:color-mix(in srgb,var(--bad) 22%,transparent);color:var(--bad);text-decoration:line-through;padding:0 3px;border-radius:2px}
 .diff-ins{background:color-mix(in srgb,var(--ok) 22%,transparent);color:var(--ok);text-decoration:none;font-weight:600;padding:0 3px;border-radius:2px;border-bottom:1px solid var(--ok)}
+
+/* v3.0 Phase 3: Procedural Soundscape Mixer & Writing Sanctuary */
+.amb-btn{min-height:32px;padding:3px 11px;border:1px solid var(--rule);border-radius:999px;font-size:.82rem;line-height:1.1;background:transparent;color:var(--ink);transition:border-color .2s,box-shadow .2s,background .2s}
+.amb-btn:hover{border-color:var(--ox);background:color-mix(in srgb,var(--ox) 12%,transparent)}
+.amb-btn.playing{border-color:var(--ox);color:var(--ox);background:color-mix(in srgb,var(--ox) 14%,transparent);box-shadow:0 0 14px color-mix(in srgb,var(--ox) 35%,transparent)}
+.amb-drawer{position:fixed;right:18px;bottom:18px;width:min(92vw,370px);max-height:82vh;overflow:auto;z-index:55;background:var(--panel);color:var(--ink);border:1px solid var(--ox);box-shadow:0 18px 46px rgba(0,0,0,.55),0 0 0 1px var(--rule);padding:16px 18px;border-radius:4px}
+.amb-row{margin:0 0 10px}
+.sanctuary-hud{border:1px solid var(--rule);border-left:4px solid var(--ox);background:var(--panel);padding:10px 14px;margin:10px 0}
+.sprint-time{font-family:"Cinzel","Cormorant Garamond",Georgia,serif;font-size:1.25rem;letter-spacing:.08em;color:var(--ox)}
+.canon-pin{border:1px solid var(--rule);background:var(--panel);margin:0 0 10px}
+@media (max-width:600px){.amb-drawer{right:4vw;bottom:12px}}

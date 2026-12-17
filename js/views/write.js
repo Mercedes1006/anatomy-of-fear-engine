@@ -94,6 +94,84 @@
       const on = document.body.classList.toggle('focus'); focusBtn.setAttribute('aria-pressed', String(on)); focusBtn.textContent = on ? 'Leave focus mode' : 'Focus mode'; ta.focus();
     } }, document.body.classList.contains('focus') ? 'Leave focus mode' : 'Focus mode');
 
+    // Phase 3: Mechanical typewriter / quill keystroke foley (optional toggle)
+    ta.addEventListener('keydown', (e) => {
+      if (!AOF.Sound || !AOF.Sound.isTypewriter()) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === 'Enter') AOF.Sound.typeKey(true);
+      else if (e.key.length === 1 || e.key === 'Backspace' || e.key === 'Tab') AOF.Sound.typeKey(false);
+    });
+
+    // Phase 3: Horror Writing Sprint HUD (stays alive in Focus Mode)
+    let sprintSecs = 15 * 60, sprintTotal = 15 * 60, sprintTimer = null, sprintStartWords = AOF.countWords(ta.value);
+    const sprintDisp = h('strong', { class: 'sprint-time' }, '15:00');
+    const sprintDelta = h('span', { class: 'hint' }, '+0 words this sprint');
+    const sprintBarFill = h('span', { style: 'width:0%' });
+    const sprintGoBtn = h('button', { type: 'button', style: 'min-height:36px;padding:4px 12px' }, 'Start Sprint');
+    const fmtClock = (sec) => String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0');
+    function updateSprintWords() {
+      const diff = Math.max(0, AOF.countWords(ta.value) - sprintStartWords);
+      sprintDelta.textContent = '+' + diff.toLocaleString() + ' words this sprint';
+    }
+    ta.addEventListener('input', updateSprintWords);
+    function stopSprintTimer() {
+      if (sprintTimer) { clearInterval(sprintTimer); sprintTimer = null; }
+      sprintGoBtn.textContent = sprintSecs < sprintTotal && sprintSecs > 0 ? 'Resume' : 'Start Sprint';
+    }
+    function setSprintMins(m) {
+      stopSprintTimer();
+      sprintTotal = m * 60; sprintSecs = sprintTotal;
+      sprintStartWords = AOF.countWords(ta.value);
+      sprintDisp.textContent = fmtClock(sprintSecs);
+      sprintBarFill.style.width = '0%';
+      updateSprintWords();
+    }
+    sprintGoBtn.addEventListener('click', () => {
+      if (sprintTimer) { stopSprintTimer(); return; }
+      if (sprintSecs <= 0) { sprintSecs = sprintTotal; sprintStartWords = AOF.countWords(ta.value); }
+      sprintGoBtn.textContent = 'Pause';
+      sprintTimer = setInterval(() => {
+        sprintSecs--;
+        sprintDisp.textContent = fmtClock(Math.max(0, sprintSecs));
+        sprintBarFill.style.width = Math.min(100, Math.round(((sprintTotal - Math.max(0, sprintSecs)) / sprintTotal) * 100)) + '%';
+        updateSprintWords();
+        if (sprintSecs <= 0) {
+          stopSprintTimer();
+          if (AOF.Sound) AOF.Sound.bell(true);
+          const gained = Math.max(0, AOF.countWords(ta.value) - sprintStartWords);
+          UI.toast('Writing sprint complete! +' + gained + ' words drafted in this session.');
+        }
+      }, 1000);
+    });
+    app().onLeave(() => { stopSprintTimer(); });
+
+    const sanctuaryHud = h('section', { class: 'sanctuary-hud noprint', 'aria-label': 'Writing Sanctuary Sprint HUD' },
+      h('div', { class: 'row wrap', style: 'justify-content:space-between' },
+        h('div', { class: 'row wrap' },
+          h('span', { class: 'badge b-canon' }, 'Sanctuary Sprint'),
+          sprintDisp,
+          sprintDelta),
+        h('div', { class: 'row wrap' },
+          [15, 25, 45].map((m) => h('button', { type: 'button', style: 'min-height:34px;padding:3px 9px;font-size:.85rem', onclick: () => setSprintMins(m) }, m + 'm')),
+          sprintGoBtn,
+          h('button', { type: 'button', style: 'min-height:34px;padding:3px 10px;font-size:.85rem', onclick: () => AOF.Sound && AOF.Sound.toggleDrawer() }, '🎧 Soundscape'))),
+      h('div', { class: 'rbar', style: 'margin-top:8px' }, sprintBarFill));
+
+    // Phase 3: Pinned Scene Canon & Dread Margin Strip (stays accessible inside Focus Mode)
+    const bid = AOF.Story ? AOF.Story.activeBranch(R, pid) : 'main';
+    const canonFacts = AOF.Story ? AOF.Story.inBranch(R, 'facts', pid, bid).filter((f) => f.status === 'canon' && !AOF.Story.isCraftFact(f)).slice(0, 8) : [];
+    const fg = AOF.Forge ? AOF.Forge.get(R, pid, bid) : null;
+    const beats = (fg && Array.isArray(fg.beats) && fg.beats.length) ? fg.beats : [];
+    const canonPin = h('details', { class: 'canon-pin noprint' },
+      h('summary', null, 'Pinned Scene Canon & Dread Reminders (' + canonFacts.length + ' locked facts' + (beats.length ? ' · ' + beats.length + ' dread beats' : '') + ')'),
+      h('div', { class: 'row wrap', style: 'margin:8px 0' },
+        scene.pov ? h('span', { class: 'badge' }, 'POV: ' + scene.pov) : null,
+        scene.tense ? h('span', { class: 'badge' }, 'Tense: ' + scene.tense) : null),
+      beats.length ? h('div', { style: 'margin-bottom:10px' },
+        h('strong', null, 'Active 7-Beat Dread Spine:'),
+        h('div', { class: 'chips', style: 'margin-top:6px' }, beats.map((b, i) => h('span', { class: 'badge' }, (i + 1) + '. ' + (b.label || b.title || 'Beat') + ' (' + (b.dread || 5) + '/10)')))) : null,
+      canonFacts.length ? h('ul', { class: 'hist' }, canonFacts.map((f) => h('li', null, f.statement))) : h('p', { class: 'hint' }, 'No locked Canon facts in this version yet.'));
+
     const telem = h('div', { class: 'ms-telemetry noprint', 'aria-live': 'polite' });
     const updateTelem = AOF.debounce(() => {
       if (!AOF.Microscope) return;
@@ -121,6 +199,8 @@
         h('button', { type: 'button', onclick: async () => { flush(); const t = await ask('Rename scene', 'Title', scene.title); if (t != null) run(() => M.rename(R, 'scenes', scene.id, t)); } }, 'Rename'),
         focusBtn),
       h('div', { class: 'row wrap' }, status, ' · ', words),
+      sanctuaryHud,
+      canonPin,
       ta,
       telem,
       V.lexSidebar((t) => V.insertAtCursor(ta, t)),
